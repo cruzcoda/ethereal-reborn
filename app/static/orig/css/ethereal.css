@@ -1,0 +1,908 @@
+/* General CSS classes */
+/* Base overrides */
+
+BODY {
+  BACKGROUND-COLOR: #799DAC;
+  BORDER: 0px;
+  COLOR: #000000;
+  FONT-FAMILY: Verdana, Times, Serif;
+  FONT-SIZE: 10px;
+  MARGIN: 0px;
+}
+
+A {
+  COLOR: #FFFFFF;
+  TEXT-DECORATION: none;
+  WHITE-SPACE: nowrap;
+}
+
+A:HOVER {
+  COLOR: #A9C5D1;
+  TEXT-DECORATION: none;
+  WHITE-SPACE: nowrap;
+}
+
+TD, DIV {
+  COLOR: #000000;
+  FONT-FAMILY: Verdana, Times, Serif;
+  FONT-SIZE: 10px;
+}
+
+
+/* More specific overrides */
+
+A.DARK {
+  COLOR: #274F60;
+  TEXT-DECORATION: none;
+  WHITE-SPACE: nowrap;
+}
+
+A.DARK:HOVER {
+  COLOR: #416F83;
+  TEXT-DECORATION: none;
+  WHITE-SPACE: nowrap;
+}
+
+A.MENUA {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+  FONT-WEIGHT: normal;
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 1px;
+  PADDING: 0 .5em;
+  WIDTH: 3em;
+  WHITE-SPACE: nowrap;
+}
+
+A.MENUA:HOVER {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+  FONT-WEIGHT: normal;
+  BACKGROUND-COLOR: #416F83;
+  BORDER: 1px solid #E3F3FA;
+  PADDING: 0 .5em;
+  MARGIN: 1px;
+  WIDTH: 3em;
+  WHITE-SPACE: nowrap;
+}
+
+A.MENUB {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: normal;
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #E3F3FA;
+  PADDING: 0 .5em;
+  MARGIN: 1px;
+  WIDTH: 3em;
+  WHITE-SPACE: nowrap;
+}
+
+A.MENUB:HOVER {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: normal;
+  BACKGROUND-COLOR: #416F83;
+  BORDER: 1px solid #E3F3FA;
+  WIDTH: 3em;
+  PADDING: 0 .5em;
+  MARGIN: 1px;
+  WHITE-SPACE: nowrap;
+}
+
+A.MENUD {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: normal;
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  WIDTH: 3em;
+  PADDING: 0 .5em;
+  MARGIN: 1px;
+  WHITE-SPACE: nowrap;
+}
+
+A.MENUD:HOVER {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: normal;
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  WIDTH: 3em;
+  PADDING: 0 .5em;
+  MARGIN: 1px;
+  WHITE-SPACE: nowrap;
+}
+
+DIV.NAVCONTAINER A {
+  COLOR: #E3F3FA;
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #E3F3FA;
+  DISPLAY: block;
+  MARGIN-BOTTOM: 2px;
+  PADDING: 0 .8em;
+  TEXT-DECORATION: none;
+}
+
+DIV.NAVCONTAINER A:HOVER {
+  COLOR: #E3F3FA;
+  BACKGROUND-COLOR: #416F83;
+  BORDER: 1px solid #E3F3FA;
+}
+
+DIV.NAVCONTAINER UL {
+  LIST-STYLE-TYPE: none;
+  MARGIN: 0px;
+  PADDING: 3px;
+}
+
+SPAN.BLACK {
+  COLOR: #000000;
+}
+
+SPAN.COPY {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 9px;
+}
+
+SPAN.SPEC {
+  COLOR: #274F60;
+}
+
+SPAN.STARK {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: bold;
+}
+
+SPAN.TITLE {
+  COLOR: #FFFFFF;
+  FONT-SIZE: 12px;
+  FONT-WEIGHT: bold;
+}
+
+SPAN.WHITE {
+  COLOR: #FFFFFF;
+}
+
+
+/*                */
+/*      Forms     */
+/*                */
+
+/* Base for forms */
+
+INPUT {
+  BACKGROUND-COLOR: #A9C5D1;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #416F83;
+  FONT-SIZE: 10px;
+  FONT-WEIGHT: normal;
+}
+
+SELECT {
+  BACKGROUND-COLOR: #A9C5D1;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #416F83;
+  FONT-SIZE: 10px;
+  FONT-WEIGHT: normal;
+}
+
+TEXTAREA {
+  BACKGROUND-COLOR: #A9C5D1;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #416F83;
+  FONT-SIZE: 10px;
+  FONT-WEIGHT: normal;
+}
+
+
+
+/*        */
+/*  Code  */
+/*        */
+
+/* Common fields used on Ethereal Realms */
+/* Generalized to allow for more varied use */
+
+.ERMAIN {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  OVERFLOW: hidden;
+  PADDING: 3px;
+  TEXT-ALIGN: center;
+  TEXT-DECORATION: underline;
+  WHITE-SPACE: nowrap;
+  WIDTH: 510px;
+}
+
+.ERTITLE {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 10px;
+  OVERFLOW: hidden;
+  PADDING: 2px;
+  WHITE-SPACE: nowrap;
+}
+
+.ERSUB {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 10px;
+  OVERFLOW: hidden;
+  PADDING: 2px;
+  WHITE-SPACE: nowrap;
+}
+
+.ERFIELD {
+  BACKGROUND-COLOR: #A9C5D1;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #416F83;
+  FONT-SIZE: 10px;
+  PADDING: 2px;
+  WHITE-SPACE: nowrap;
+}
+
+
+/* Coloured tables */
+.ERLIGHT {
+  BACKGROUND-COLOR: #A9C5D1;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+}
+
+.ERMEDIUM {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+}
+
+.ERDARK {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+}
+
+.ERBLANK {
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+}
+
+.ERPORTAL {
+  COLOR: #FFFFFF;
+  MARGIN: 5px;
+}
+
+
+/* Title Row Enhancements */
+.ROWLIGHT {
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER-BOTTOM: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: bold;
+  PADDING: 3px;
+  WHITE-SPACE: nowrap;
+  OVERFLOW: hidden;
+}
+
+.ROWDARK {
+  BACKGROUND-COLOR: #274F60;
+  BORDER-BOTTOM: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: bold;
+  PADDING: 3px;
+  WHITE-SPACE: nowrap;
+  OVERFLOW: hidden;
+}
+
+.ROWPORTAL {
+  BACKGROUND-COLOR: #274F60;
+  BORDER-BOTTOM: 1px solid #E3F3FA;
+  COLOR: #FFFFFF;
+  PADDING: 3px;
+  WHITE-SPACE: nowrap;
+  OVERFLOW: hidden;
+}
+
+/* Administrative row colour variation */
+.ROWPRI {
+  BACKGROUND-COLOR: #416F83;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 11px;
+}
+
+.ROWSEC {
+  BACKGROUND-COLOR: #274F60;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 11px;
+}
+
+/* Message board overrides */
+A.BOARD {
+  COLOR: #FFFFFF;
+}
+
+.BOARDBODY {
+  BACKGROUND-COLOR: transparent;
+  COLOR: #000000;
+}
+
+.BOARDCHLD {
+  BACKGROUND-COLOR: #406088;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 14px;
+}
+
+.BOARDKILL {
+  BACKGROUND-COLOR: #406088;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 14px;
+}
+
+.BOARDPRNT {
+  BACKGROUND-COLOR: #204068;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 14px;
+}
+
+.BOARDHEAD {
+  BACKGROUND-COLOR: #204068;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 14px;
+}
+
+
+/* Forcast overrides */
+.FC_ALIGN {
+  TEXT-ALIGN: left;
+ }
+
+.FC_TABLE {
+  PADDING: 2px;
+  WIDTH: 300px;
+}
+
+.FC_ENTRY {
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+}
+
+.FC_FIELD {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+}
+
+.FC_INFO {
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+}
+
+.FC_TITLE {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+  FONT-WEIGHT: bold;
+}
+
+
+/* Polls and surveys */
+A.POLL {
+  COLOR: #000000;
+  FONT-SIZE: 16px;
+}
+
+.POLLHEAD {
+  BACKGROUND-COLOR: #DDEEFF;
+  BORDER-STYLE: outset;
+  TEXT-ALIGN: justify;
+}
+
+.POLLBODY {
+  COLOR: #000000;
+}
+
+.POLLNAME {
+  BACKGROUND-COLOR: #5588CC;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 12px;
+  FONT-WEIGHT: bold;
+  TEXT-ALIGN: center;
+}
+
+
+/* Gallery and work rotation overides */ 
+.IMG_TABLE {
+  BORDER: 1px solid #E3F3FA;
+  PADDING: 2px;
+}
+
+.TXT_TABLE {
+  BORDER: 1px solid #E3F3FA;
+  PADDING: 2px;
+  WIDTH: 200px;
+}
+
+.IMG_ENTRY {
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+}
+
+.IMG_TITLE {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+}
+
+.TXT_ENTRY {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+}
+
+.TXT_TITLE {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+  FONT-WEIGHT: bold;
+}
+
+
+/* RSS feeds */
+A.FEED_LINK {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  TEXT-DECORATION: none;
+}
+
+A.ITEM_LINK {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  TEXT-DECORATION: none;
+}
+
+ITEM_DESCR {
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+}
+
+.FEED_TABLE {
+  BORDER: 1px solid #E3F3FA;
+  PADDING: 2px;
+}
+
+.FEED_DATE {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+}
+
+.FEED_ITEM {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #274F60;
+  FONT-SIZE: 12px;
+}
+
+.FEED_TITLE {
+  BACKGROUND-COLOR: #274F60;
+  BORDER: 1px solid #E3F3FA;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 12px;
+  FONT-WEIGHT: bold;
+}
+
+
+/* Who is on */
+.WHOGLOBAL {
+  PADDING: 5px;
+  WIDTH: 500px;
+}
+
+.WHOREGULAR {
+  PADDING: 5px;
+  WIDTH: 250px;
+}
+
+.WHOPRI {
+  BACKGROUND-COLOR: #416F83;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 11px;
+}
+
+.WHOSEC {
+  BACKGROUND-COLOR: #274F60;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 11px;
+}
+
+
+/* Zoomer */
+.SPELC {
+  COLOR: #000000;
+  FONT-SIZE: 14px;
+}
+
+.SPELW {
+  COLOR: #FFFFFF;
+  FONT-WEIGHT: bold;
+  VERTICAL-ALIGN: top;
+}
+
+
+/* Fancy table options */
+/* Used for user level panels */
+
+.FANCY {
+  BORDER: 0px;
+  FLOAT: left;
+  MARGIN: 5px;
+  WIDTH: 485px;
+}
+
+.FANCY_HOLDER {
+  WIDTH: 725px;
+}
+
+.FANCY_HELP {
+  BACKGROUND-COLOR: #A9C5D1;
+  BORDER: 1px solid #E3F3FA;
+  FLOAT: right;
+  HEIGHT: 100%;
+  MARGIN: 5px;
+  PADDING: 3px;
+  TEXT-ALIGN: left;
+  WIDTH: 200px;
+}
+
+.FANCY_LAYER {
+  BACKGROUND-COLOR: #A9C5D1;
+  BORDER: 1px solid #E3F3FA;
+  FLOAT: right;
+  HEIGHT: 100%;
+  MARGIN: 5px;
+  PADDING: 3px;
+  TEXT-ALIGN: left;
+  WIDTH: 200px;
+}
+
+.FANCY_TITLE {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-TOP: 1px solid #274F60;
+  BORDER-BOTTOM: 1px solid #274F60;
+  COLOR: #E3F3FA;
+  FONT-SIZE: 11px;
+  FONT-WEIGHT: bold;
+  OVERFLOW: hidden;
+  PADDING: 2px;
+  WHITE-SPACE: nowrap;
+}
+
+.FANCY_FOLLOW {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-BOTTOM: 1px solid #274F60;
+  COLOR: #FFFFFF;
+  FONT-WEIGHT: bold;
+  OVERFLOW: hidden;
+  PADDING: 2px;
+  WHITE-SPACE: nowrap;
+}
+
+.FANCY_SUB {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-TOP: 1px solid #274F60;
+  BORDER-BOTTOM: 1px solid #274F60;
+  COLOR: #FFFFFF;
+  FONT-WEIGHT: bold;
+  PADDING: 2px;
+  WHITE-SPACE: nowrap;
+}
+
+.FANCY_BLANK {
+  COLOR: #000000;
+  FONT-SIZE: 10px;
+  PADDING: 2px;
+}
+
+.FANCY_DESCR {
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #5C8799;
+  COLOR: #FFFFFF;
+  FONT-SIZE: 10px;
+  OVERFLOW: hidden;
+  PADDING: 2px;
+  VERTICAL-ALIGN: top;
+  WHITE-SPACE: nowrap;
+}
+
+.FANCY_DIV {
+  HEIGHT: 10px;
+}
+
+/* Leechning Features */
+/* Related heavily to the fancy set */
+.LEECH_TOP {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-BOTTOM: 1px solid #E3F3FA;
+  VERTICAL-ALIGN: middle;
+  WIDTH: 100%;
+  PADDING: 2px;
+}
+
+.LEECH_BOTTOM {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-TOP: 1px solid #E3F3FA;
+  BORDER-BOTTOM: 1px solid #E3F3FA;
+  WIDTH: 100%;
+  PADDING: 2px;
+}
+
+.LEECH_TEXT {
+  COLOR: #000000;
+  FONT-SIZE: 10px;
+  WIDTH: 90%;
+  PADDING: 2px;
+}
+
+.LEECH_DISPLAY {
+  COLOR: #000000;
+  FONT-SIZE: 10px;
+  PADDING: 2px;
+}
+
+
+/*                 */
+/*     Geteway     */
+/*                 */
+
+/* Gateway widgits */
+SELECT.CHAR {
+  BACKGROUND-COLOR: #A9C5D1;
+  COLOR: #416F83;
+  WIDTH: 170px;
+  BORDER: 1px solid #E3F3FA;
+}
+
+SELECT.ROOM {
+  BACKGROUND-COLOR: #A9C5D1;
+  COLOR: #416F83;
+  WIDTH: 170px;
+  BORDER: 1px solid #E3F3FA;
+}
+
+/* Selection process for the site */
+.ROOMS {
+  COLOR: #FFFFFF;
+  TEXT-DECORATION: none;
+  WHITE-SPACE: nowrap;
+  CURSOR: crosshair;
+}
+
+.ROOMS:HOVER {
+  COLOR: #274F60;
+  TEXT-DECORATION: none;
+  WHITE-SPACE: nowrap;
+  CURSOR: crosshair;
+}
+
+/* Javascript description */
+.JSDESCR {
+  BORDER: 1px solid #E3F3FA;
+  BACKGROUND-COLOR: #5C8799;
+  FONT-SIZE: 11px;
+  HEIGHT: 67px;
+  PADDING: 2px;
+  TEXT-ALIGN: justify;
+  WIDTH: 250px;
+}
+
+
+/* Spalsh page controls */
+.SPLASH {
+  WIDTH: 100%;
+  HEIGHT: 100%;
+}
+
+.SPLASH_INFO {
+  VERTICAL-ALIGN: Top;
+  WIDTH: 275px;
+}
+
+.SPLASH_INTRO {
+  VERTICAL-ALIGN: Top;
+}
+
+.SPLASH_WARN {
+  VERTICAL-ALIGN: Top;
+  WIDTH: 275px;
+}
+
+
+/*                 */
+/*       Site      */
+/*                 */
+
+/* Site defaults   */
+/* Header simple   */
+.HEADER {
+  BACKGROUND-COLOR: #5C8799;
+  MARGIN: 0px;
+  BORDER-BOTTOM: 1px solid #E3F3FA;
+}
+
+.HEADER_RIGHT {
+  FLOAT: right;
+  MARGIN-TOP: 5px;
+  MARGIN-RIGHT: 5px;
+}
+
+.HEADER_LEFT {
+  FLOAT: left;
+}
+
+.HEADER_IMAGE {
+  VERTICAL-ALIGN: -10px;
+}
+
+.WORK {
+  MARGIN: 10px;
+}
+
+.FOOTER {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-TOP: 1px solid #E3F3FA;
+  TEXT-ALIGN: center;
+}
+
+
+/*                 */
+/*     Gallery     */
+/*                 */
+
+/* Gallery basics */
+
+.GALWRAP {
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+}
+
+.GALHEAD {
+  BACKGROUND-COLOR: #274F60;
+  BORDER-BOTTOM: 1px solid #E3F3FA;
+  COLOR: #FFFFFF;
+  PADDING: 3px;
+}
+
+.GALFOOT {
+  BACKGROUND-COLOR: #274F60;
+  BORDER-TOP: 1px solid #E3F3FA;
+  COLOR: #FFFFFF;
+  PADDING: 3px;
+}
+
+
+/* EXIF Information */
+.EXIFTAG {
+  COLOR: #274F60;
+  FONT-WEIGHT: bold;
+}
+
+.EXIFVAL {
+  COLOR: #274F60;
+}
+
+
+/* Layer adjustments */
+/* Applies to Images */
+DIV.PARENT {
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+}
+
+DIV.CHILD {
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+}
+
+/* Applies to Text */
+A.PARENT {
+  COLOR: #E3F3FA;
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-TOP: 1px solid #274F60;
+  BORDER-BOTTOM: 1px solid #274F60;
+  FONT-SIZE: 11px;
+  PADDING: 0 .5em;
+  MARGIN-LEFT: 5px;
+  WHITE-SPACE: nowrap;
+  WIDTH: 3em;
+}
+
+A.PARENT:HOVER {
+  COLOR: #274F60;
+  BACKGROUND-COLOR: #5C8799;
+  BORDER-TOP: 1px solid #274F60;
+  BORDER-BOTTOM: 1px solid #274F60;
+  FONT-SIZE: 11px;
+  PADDING: 0 .5em;
+  MARGIN-LEFT: 5px;
+  WHITE-SPACE: nowrap;
+  WIDTH: 3em;
+}
+
+A.CHILD {
+  COLOR: #E3F3FA;
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER-TOP: 1px solid #274F60;
+  BORDER-BOTTOM: 1px solid #274F60;
+  FONT-SIZE: 11px;
+  PADDING: 0 .5em;
+  MARGIN-LEFT: 5px;
+  WHITE-SPACE: nowrap;
+  WIDTH: 3em;
+}
+
+A.CHILD:HOVER {
+  COLOR: #274F60;
+  BACKGROUND-COLOR: #88A9B8;
+  BORDER-TOP: 1px solid #274F60;
+  BORDER-BOTTOM: 1px solid #274F60;
+  FONT-SIZE: 11px;
+  PADDING: 0 .5em;
+  MARGIN-LEFT: 5px;
+  WHITE-SPACE: nowrap;
+  WIDTH: 3em;
+}
+
+
+/* Vanity voting sections */
+
+
+.VAINMILD {
+  COLOR: #FFFFFF;
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+  TEXT-ALIGN: center;
+  WIDTH: 45px;
+}
+
+
+.VAINMID {
+  COLOR: #FFFFFF;
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+  TEXT-ALIGN: center;
+  WIDTH: 45px;
+}
+
+
+.VAINHOT {
+  COLOR: #FFFFFF;
+  BACKGROUND-COLOR: #5C8799;
+  BORDER: 1px solid #E3F3FA;
+  MARGIN: 5px;
+  TEXT-ALIGN: center;
+  WIDTH: 45px;
+}

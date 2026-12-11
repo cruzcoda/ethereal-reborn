@@ -1,0 +1,292 @@
+/* General CSS Attributes */
+
+A {
+  FONT-FAMILY: Verdana;
+  COLOR: #cccccc;
+  FONT-STYLE: normal;
+  TEXT-DECORATION: none;
+}
+
+A:HOVER {
+  COLOR:#FFFFFF;
+  BACKGROUND-COLOR:transparent;
+}
+
+A.A {
+  COLOR: #cccccc;
+  FONT-FAMILY: Verdana;
+  TEXT-DECORATION: none;
+}
+
+A.DARK {
+  COLOR: #274F60;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 10px;
+  TEXT-DECORATION: none;
+}
+
+A.DARK:HOVER {
+  COLOR: #416F83;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 10px;
+  TEXT-DECORATION: none;
+}
+
+A.SMDARK {
+  COLOR: #274F60;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 9px;
+  TEXT-DECORATION: none;
+}
+
+A.SMDARK:HOVER {
+  COLOR: #416F83;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 9px;
+  TEXT-DECORATION: none;
+}
+
+BODY, P {
+  BACKGROUND-COLOR: #000000;
+  COLOR: #FFFFFF;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 10px;
+  SCROLLBAR-BASE-COLOR: #484448; 
+  SCROLLBAR-ARROW-COLOR: #484448; 
+  SCROLLBAR-FACE-COLOR: #484448; 
+  SCROLLBAR-SHADOW-COLOR: #000000; 
+  SCROLLBAR-HIGHLIGHT-COLOR: #909090; 
+  SCROLLBAR-3DLIGHT-COLOR: #585858; 
+  SCROLLBAR-DARKSHADOW-COLOR: #000000; 
+  SCROLLBAR-TRACK-COLOR: #484448; 
+  SCROLLBAR-ARROW-COLOR: #909090;
+}
+
+
+A.NAV {
+  COLOR: #FFFFFF;
+  BACKGROUND-COLOR: #999999;
+  BORDER: 1px solid #FFFFFF;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 12px;
+  WIDTH: 2em;
+  PADDING: .2em .8em;
+  TEXT-DECORATION: none;
+}
+
+A.NAV:HOVER {
+  COLOR: #FFFFFF;
+  BACKGROUND-COLOR: #333333;
+  BORDER: 1px solid #FFFFFF;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 12px;
+}
+
+
+SPAN.PSPEC {
+  COLOR: #FFFFFF;
+  CURSOR: crosshair;
+  BACKGROUND-COLOR: #999999;
+  BORDER: 1px solid #FFFFFF;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 12px;
+  PADDING: 0 .8em;
+  TEXT-DECORATION: none;
+}
+
+SPAN.PSPEC:HOVER {
+  BACKGROUND-COLOR: #333333;
+  BORDER: 1px solid #FFFFFF;
+  COLOR: #FFFFFF;
+  CURSOR: crosshair;
+}
+
+INPUT {
+  BACKGROUND-COLOR: #999999;
+  COLOR: #FFFFFF;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 11px;
+  BORDER: 1px solid #FFFFFF;
+}
+
+SELECT {
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 11px;
+  WIDTH: 170px;
+}
+
+SELECT.WFONTSIZE {
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 11px;
+  WIDTH: 35px;
+}
+
+TEXTAREA {
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 8pt;
+  WIDTH: 450px;
+  HEIGHT: 60px;
+}
+
+
+FONT.COPY {
+  COLOR: #E3F3FA;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 9px;
+}
+
+FONT.PANEL {
+  COLOR: #cccccc;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 10px;
+  FONT-WEIGHT: bold;
+}
+
+FONT.SPEC {
+  COLOR: #274F60;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 10px;
+}
+
+FONT.STARK {
+  COLOR: #000000;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 10px;
+  FONT-WEIGHT: bold;
+}
+
+
+/* Handle beautification */
+
+FONT.DATE {
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 9px;
+}
+
+FONT.IMGLINE {
+  COLOR: #FFFFFF;
+  FONT-FAMILY: verdana;
+  FONT-SIZE: 10px;
+}
+
+FONT.TAGLINE {
+  COLOR: #FFFFFF;
+  FONT-FAMILY: verdana;
+  FONT-SIZE: 10px;
+}
+
+FONT.TITLE {
+  COLOR: #FFFFFF;
+  FONT-FAMILY: verdana;
+  TEXT-INDENT: 5px;
+  FONT-SIZE: 12px;
+}
+
+FONT.TOPLINE {
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 9px;
+  FONT-STYLE: none;
+}
+
+
+/* Post identification and highlighting */
+
+TABLE.PSTALT {
+  BACKGROUND-COLOR: transparent;
+  BORDER-STYLE: groove;
+  BORDER-WIDTH: thin;
+  TEXT-ALIGN: left;
+  WIDTH: 98%;
+}
+
+TABLE.PSTHLT {
+  BACKGROUND-COLOR: #484448;
+  BORDER-STYLE: groove;
+  BORDER-WIDTH: thin;
+  TEXT-ALIGN: left;
+  WIDTH: 98%;
+}
+
+TABLE.PSTPRI {
+  BACKGROUND-COLOR: transparent;
+  BORDER-STYLE: none;
+  TEXT-ALIGN: left;
+  WIDTH: 98%;
+}
+
+TABLE.PSTOLN {
+  BACKGROUND-COLOR: #333399;
+  BORDER-STYLE: groove;
+  BORDER-WIDTH: thin;
+  TEXT-ALIGN: left;
+  WIDTH: 98%;
+}
+
+
+/* Additional Row information */
+
+TD.PSTDIE {
+  BACKGROUND-COLOR: #585858;
+  COLOR: #FFFFFF;
+  BORDER-STYLE: groove;
+  BORDER-WIDTH: thin;
+  FONT-FAMILY: Verdana;
+  TEXT-INDENT: 5px;
+  FONT-SIZE: 13px;
+  FONT-WEIGHT: bold;
+}
+
+TD.PSTPVT {
+  BACKGROUND-COLOR: #585858;
+  COLOR: #000000;
+  BORDER-STYLE: groove;
+  BORDER-WIDTH: thin;
+  FONT-FAMILY: Verdana;
+  TEXT-INDENT: 5px;
+  FONT-SIZE: 13px;
+  FONT-WEIGHT: bold;
+}
+
+TD.PSTSYS {
+  BACKGROUND-COLOR: #CC0000;
+  COLOR: #FFFFFF;
+  BORDER-STYLE: groove;
+  BORDER-WIDTH: thin;
+  FONT-FAMILY: Verdana;
+  TEXT-INDENT: 5px;
+  FONT-SIZE: 13px;
+  FONT-WEIGHT: bold;
+}
+
+/* Notices */
+
+.NOTICE {
+  BORDER: 0px;
+  MARGIN-TOP: 15px;
+  MARGIN-BOTTOM: 15px;
+  WIDTH: 350px;
+}
+
+
+.NOTICE_HEAD {
+  BACKGROUND-COLOR: #666666;
+  COLOR: #000000;
+  BORDER: 1px solid #FFFFFF;
+  FONT-FAMILY: Verdana;
+  FONT-SIZE: 14px;
+  FONT-WEIGHT: bold;
+  PADDING: 5px;
+  TEXT-ALIGN: center;
+}
+
+
+.NOTICE_FOOT {
+  BACKGROUND-COLOR: #999999;
+  COLOR: #FFFFFF;
+  BORDER: 1px solid #FFFFFF;
+  FONT-FAMILY: Verdana;
+  MARGIN-TOP: 5px;
+  PADDING: 5px;
+  FONT-SIZE: 12px;
+  TEXT-ALIGN: justify;
+}

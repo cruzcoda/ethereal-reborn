@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block pagetitle %}Login{% endblock %}
+{% block content %}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Enter Ethereal Reborn</td></tr>
+  <tr><td class="fancy_follow">Identify yourself to enter the realms</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <form method="post" action="/login">
+   <tr><td class="fancy_blank">
+    Login <input name="login" required autofocus><br><br>
+    Password <input name="password" type="password" required>
+   </td></tr>
+   {% if error %}<tr><td class="fancy_blank error">{{ error }}</td></tr>{% endif %}
+   <tr><td class="fancy_div"></td></tr>
+   <tr><td class="fancy_blank" align="center"><button>Enter</button></td></tr>
+  </form>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank">No account? <a class="DARK" href="/register">Register here</a>.</td></tr>
+ </table>
+</div>
+{% endblock %}

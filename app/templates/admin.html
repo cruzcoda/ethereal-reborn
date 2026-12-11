@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block pagetitle %}Management Panel{% endblock %}
+{% block content %}
+{{ nav }}
+<div class="fancy_holder" style="width: 700px">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Site Overview</td></tr>
+  <tr><td class="fancy_follow">Jump to an administration view</td></tr>
+  <tr><td class="fancy_div" colspan="3"></td></tr>
+  <tr>
+   <td class="fancy_blank" align="center">
+     <a class="DARK" href="/admin/posts"><b style="font-size: 16px">{{ stats["posts"] }}</b><br>Posts</a>
+   </td>
+   <td class="fancy_blank" align="center">
+     <a class="DARK" href="/admin/users"><b style="font-size: 16px">{{ stats["users"] }}</b><br>Users</a>
+   </td>
+   <td class="fancy_blank" align="center">
+     <a class="DARK" href="/admin/realms"><b style="font-size: 16px">{{ stats["realms"] }}</b><br>Realms</a>
+   </td>
+  </tr>
+  <tr><td class="fancy_div" colspan="3"></td></tr>
+  <tr><td class="fancy_blank" align="center"><span class="muted">{{ stats["images"] }} images in personal galleries</span></td></tr>
+ </table>
+
+ <div class="fancy_holder" style="width: 700px">
+  <table class="fancy" cellspacing="0">
+   <tr><td class="fancy_title">Site Settings</td></tr>
+   <tr><td class="fancy_follow">Chat log retention — how long posts are kept before the nightly cleanup removes them</td></tr>
+   <tr><td class="fancy_div"></td></tr>
+   <form method="post" action="/admin/settings/save">
+    <tr><td class="fancy_blank">
+      Keep chat logs for <input name="log_retention_days" type="number" min="1" max="3650"
+        value="{{ retention if retention and retention != '0' else '' }}" size="6"> days
+      <span class="muted">— leave blank to keep logs forever (default)</span>
+    </td></tr>
+    <tr><td class="fancy_div"></td></tr>
+    <tr><td class="fancy_blank">
+      <label><input type="checkbox" name="registration_approval" value="1"
+        {% if approval_on %}checked{% endif %}>
+      Require approval for new registrations
+      <span class="muted">(new accounts can't log in until you approve them in the Users view)</span></label>
+    </td></tr>
+    <tr><td class="fancy_div"></td></tr>
+    <tr><td class="fancy_blank">
+      LM Studio endpoint (for bots) <input name="lmstudio_url" class="mono" size="40"
+        value="{{ lmurl }}" placeholder="http://127.0.0.1:1234/v1">
+      <span class="muted">— any OpenAI-compatible server on this machine or network</span>
+    </td></tr>
+    <tr><td class="fancy_div"></td></tr>
+    <tr><td class="fancy_blank" align="center"><button>Save settings</button></td></tr>
+   </form>
+  </table>
+  <div class="fancy_help">
+   <b>Quick Help</b><br><br>
+   A nightly cleanup runs automatically and removes chat posts older than the
+   retention window (set a number of days here). Leave blank to keep every
+   post forever. Archived transcripts (Export room HTML) are unaffected.
+  </div>
+ </div>
+</div>
+{% endblock %}

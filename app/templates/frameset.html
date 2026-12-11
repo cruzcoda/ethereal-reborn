@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ realm["name"] }} - Ethereal Reborn</title>
+  {% if realm["css"] %}<style>{{ realm["css"] }}</style>{% endif %}
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    .frame-stack { display: flex; flex-direction: column; height: 100vh; }
+    .frame-stack iframe { width: 100%; border: 0; display: block; }
+    #thread-frame { flex: 1 1 auto; min-height: 40%; }
+    .pane-splitter { padding: 2px 8px; background: #101d26; border-top: 1px solid #22394a;
+                     border-bottom: 1px solid #22394a; color: #c6d6df;
+                     font-family: Verdana; font-size: 10pt; }
+    #compose-frame { flex: 0 0 240px; height: 240px; }
+    #compose-frame.tall { flex-basis: 300px; height: 300px; }
+  </style>
+</head>
+<body>
+  <script>const realmName = {{ realm["name"] | tojson }};
+const TPL_VERSION = {{ realm["tpl_version"] or 0 }};</script>
+  <div class="frame-stack">
+    <iframe id="thread-frame" src="/realm/{{ realm['name'] }}/thread" title="Room thread"></iframe>
+    <iframe id="compose-frame" src="/realm/{{ realm['name'] }}/compose" title="Chat pane"></iframe>
+  </div>
+  <script>
+    // Compose frame may ask to resize itself (owner layouts vary in height).
+    window.addEventListener("message", (e) => {
+      const d = e.data || {};
+      if (d.type === "compose-height" && d.px > 80){
+        const f = document.getElementById("compose-frame");
+        f.style.height = Math.min(d.px, window.innerHeight * 0.75) + "px";
+        f.style.flex = "0 0 " + f.style.height;
+      }
+      if (d.type === "refresh-thread"){
+        document.getElementById("thread-frame").contentWindow.postMessage(
+          { type: "refresh-thread" }, "*");
+      }
+      if (d.type === "open-puppets") openPuppetModal();
+    });
+    // Note: post templates apply live per-post (server-side formatting).
+    // CSS/chatbox/divider changes apply the next time the room is entered.
+    function openPuppetModal(){
+      const f = document.getElementById("puppet-frame");
+      f.src = "/puppets";
+      document.getElementById("puppet-modal").hidden = false;
+    }
+    function closePuppetModal(){
+      document.getElementById("puppet-modal").hidden = true;
+      document.getElementById("puppet-frame").src = "";
+      // Character list may have changed — tell the compose frame to sync.
+      document.getElementById("compose-frame").contentWindow
+        .postMessage({ type: "puppets-changed" }, "*");
+    }
+  </script>
+
+  <div id="puppet-modal" class="preview-overlay" hidden>
+    <div class="preview-box puppet-box">
+      <div class="preview-bar">
+        <b>My puppets</b>
+        <span style="opacity:.75">edits apply to future posts; the room stays open behind this window</span>
+        <button type="button" onclick="closePuppetModal()">Close</button>
+      </div>
+      <iframe id="puppet-frame" src="" title="Puppet editor"></iframe>
+    </div>
+  </div>
+  <style>
+    #puppet-frame { width: 100%; height: 70vh; border: 0; background: #000; }
+    .puppet-box { width: min(46rem, 92vw); }
+    .preview-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100;
+      display: flex; align-items: center; justify-content: center; }
+    .preview-overlay[hidden] { display: none; }
+    .preview-box { background: #1a1a1a; border: 1px solid #909090; max-height: 88vh;
+      display: flex; flex-direction: column; }
+    .preview-bar { display: flex; gap: 1rem; align-items: center; padding: .5rem 1rem;
+      background: #274F60; color: #E3F3FA; border-bottom: 1px solid #3d6478; }
+    .preview-bar button { margin-left: auto; }
+  </style>
+</body>
+</html>

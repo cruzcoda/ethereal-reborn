@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ethereal Reborn — {% block title %}Portal{% endblock %}</title>
+  <link rel="stylesheet" type="text/css" href="/static/orig/css/main.css">
+</head>
+<body>
+  <!-- Wrapper table (original site chrome) -->
+  <table class="wrapper" border="0" cellspacing="0" cellpadding="0">
+   <tr>
+    <td class="header">
+     <span class="header_left">
+      <img src="/static/orig/img/ttl.gif" width="250" height="46" alt="Ethereal Reborn" class="header_image">
+      <span class="title">&#187; {% block pagetitle %}{% endblock %}</span>
+     </span>
+     <span class="header_right">
+      <a href="/"><img src="/static/orig/img/go.gif" width="30" height="30" border="0" alt="Realms" title="Realms"></a>
+      <a href="/gallery"><img src="/static/orig/img/map.gif" width="30" height="30" border="0" alt="Gallery" title="Gallery"></a>
+     </span>
+    </td>
+   </tr>
+   <tr>
+    <td class="menurow">
+      {% if user %}
+        <a class="MENUB" href="/">Realms</a>
+        <a class="MENUB" href="/puppets">Puppets</a>
+        <a class="MENUB" href="/gallery">Gallery</a>
+        <a class="MENUB" href="/account">Account</a>
+        {% if user["privs"] == "admin" %}<a class="MENUB" href="/admin">Admin</a>{% endif %}
+        <a class="MENUB" href="/logout">Log out ({{ user["name"] }})</a>
+      {% else %}
+        <a class="MENUB" href="/login">Log in</a>
+        <a class="MENUB" href="/register">Register</a>
+      {% endif %}
+    </td>
+   </tr>
+   <tr>
+    <td class="workcell">
+     <!-- Begin work area -->
+     <div class="work">
+{% block content %}{% endblock %}
+     </div>
+     <!-- End work area -->
+    </td>
+   </tr>
+   <tr>
+    <td class="footer">
+     <span class="copy">
+      <b>Ethereal Reborn — a nostalgic tribute</b><br>
+      All works and posts are owned by individual posters
+     </span>
+    </td>
+   </tr>
+  </table>
+<script>
+(function(){
+  const KEY = "et_token";
+  const m = document.cookie.match(/(?:^|;\s*)et_token=([^;]+)/);
+  if (m){
+    localStorage.setItem(KEY, decodeURIComponent(m[1]));
+    document.cookie = "et_token=; Max-Age=0; path=/";
+  }
+  const tok = localStorage.getItem(KEY);
+  if (!tok) return;
+  fetch("/auth/restore", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ token: tok })
+  }).then(r => r.json()).then(d => {
+    if (d.ok && d.restored) location.reload();
+    else if (!d.ok) localStorage.removeItem(KEY);
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

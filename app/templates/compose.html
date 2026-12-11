@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ realm["name"] }} — chat</title>
+  {% if chat_css %}<style>{{ chat_css }}</style>{% endif %}
+  <style>
+    /* Default chat pane — dark blue palette, gray inputs with white text. */
+    html, body { margin: 0; background: #0b141b; color: #c6d6df;
+                 font-family: Verdana, Times, Serif; font-size: 10pt; }
+    .compose { padding: 5px 8px; text-align: center; }
+    .compose-inner { display: inline-block; text-align: left; max-width: 98%; }
+    .chat-layout { display: flex; gap: 6px; justify-content: center; align-items: stretch; }
+    .side-col { display: flex; flex-direction: column; gap: 4px; }
+    .side-col button { background: #33566b; color: #eef5f9; border: 1px solid #3d6478;
+                       font-family: Verdana; font-size: 10px; padding: 2px 8px; cursor: pointer;
+                       flex: 1; white-space: nowrap; }
+    .side-col button:hover { background: #274F60; }
+    .say { display: flex; flex-direction: column; gap: 4px; width: min(540px, 96vw); margin: 0 auto; }
+    .say-row { display: flex; gap: 4px; align-items: stretch; }
+    .say select { background: #33566b; border: 1px solid #eef5f9; color: #eef5f9;
+                  font-family: Verdana; font-size: 11px; width: 170px; }
+    .grp { display: flex; gap: 4px; align-items: center; }
+    .grp-div { color: #3d6478; align-self: center; padding: 0 2px; font-size: 14px; }
+    .say textarea { flex: 1; max-width: 360px; background: #33566b; border: 1px solid #eef5f9; color: #eef5f9;
+                    font-family: Verdana; font-size: 10pt; height: 60px; resize: none; padding: 3px; }
+    .say-buttons { display: flex; flex-direction: column; gap: 4px; }
+    .say button { background: #33566b; color: #eef5f9; border: 1px solid #eef5f9;
+                  font-family: Verdana; font-size: 11px; padding: 2px 12px; cursor: pointer; }
+    .say button:hover { background: #16242f; }
+    #refreshbtn { color: #dcebf3; }
+  </style>
+</head>
+<body>
+  <div class="compose"><div class="compose-inner">{{ chat_body | safe }}</div></div>
+  <script>
+    const realm = {{ realm["name"] | tojson }};
+    function esc(s){ const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+    // Element references (re-grabbed after every live re-render).
+    let form = null, body = null, puppetSel = null, colorSel = null,
+        faceSel = null, sizeSel = null, sendBtn = null;
+
+    function refreshThread(){
+      top.postMessage({ type: "refresh-thread" }, "*");
+    }
+
+    // (Re)bind all handlers to the controls currently in the pane.
+    function bindChat(){
+      form = document.getElementById("say");
+      body = form ? (form.querySelector("#body") || form.querySelector("textarea, input[name=body]")) : null;
+      puppetSel = form ? (form.querySelector("#puppet") || form.querySelector("select[name=puppet]")) : null;
+      colorSel = form ? form.querySelector("#color") : null;
+      faceSel = form ? form.querySelector("#face") : null;
+      sizeSel = form ? form.querySelector("#size") : null;
+      sendBtn = form ? form.querySelector("#sendbtn") : null;
+
+      // live preview of font styling on the text box
+      function previewStyle(){
+        let s = "";
+        if (colorSel && colorSel.value) s += "color:" + colorSel.value + ";";
+        if (faceSel && faceSel.value)   s += "font-family:" + faceSel.value + ";";
+        if (sizeSel && sizeSel.value)   s += "font-size:" + sizeSel.value + ";";
+        if (body) body.style.cssText = s;
+      }
+      [colorSel, faceSel, sizeSel].forEach(sel => sel && (sel.onchange = previewStyle));
+      previewStyle();
+
+      if (form) form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!body || !body.value.trim()){ refreshThread(); return; }
+        if (body.value.trim().toLowerCase() === "/exit"){ top.location.href = "/"; return; }
+        const fd = new FormData();
+        fd.append("puppet", puppetSel ? puppetSel.value : "__none__");
+        fd.append("body", body.value);
+        fd.append("color", colorSel ? colorSel.value : "");
+        fd.append("face",  faceSel ? faceSel.value : "");
+        fd.append("size",  sizeSel ? sizeSel.value : "");
+        fd.append("image", imgValue());
+        const sendTo = document.getElementById("sendto");
+        const to = sendTo ? sendTo.value : "";
+        fd.append("body", to ? `[[@${to}]] ` + body.value : body.value);
+        const r = await fetch(`/realm/${encodeURIComponent(realm)}/post`, { method: "POST", body: fd });
+        if (r.ok){
+          body.value = "";
+          refreshThread();
+          refreshChatPane();   // pulling now: the pane re-renders from the
+                               // realm's CURRENT templates with every send
+        } else {
+          // rare: server busy or rejected — tell the player instead of
+          // silently swallowing the post
+          alert("Your post could not be sent (room busy). Try again in a moment.");
+        }
+      });
+
+      const refreshBtn = document.getElementById("refreshbtn");
+      if (refreshBtn) refreshBtn.onclick = () => {
+        refreshThread(); syncPuppets(); refreshChatPane();
+      };
+      const editChars = document.getElementById("editchars");
+      if (editChars) editChars.onclick = () => top.postMessage({ type: "open-puppets" }, "*");
+      const siteBtn = document.getElementById("sitebtn");
+      if (siteBtn) siteBtn.onclick = () => window.open("/", "_blank");
+      const acctBtn = document.getElementById("acctbtn");
+      if (acctBtn) acctBtn.onclick = () => window.open("/account", "_blank");
+
+      if (puppetSel) puppetSel.addEventListener("change", syncImages);
+    }
+    bindChat();
+    syncImages();
+
+
+    // Rebuild puppet options when the character editor closes (list may have
+    // changed). Grouped, original-style: ungrouped on top, then each group
+    // with its puppets, blank separators between groups.
+    async function syncPuppets(){
+      if (!puppetSel) return;
+      try {
+        const [pr, gr] = await Promise.all([
+          fetch("/api/puppets"), fetch("/api/puppet-groups")]);
+        if (!pr.ok || !gr.ok) return;
+        const puppets = (await pr.json()).puppets;
+        const groupNames = (await gr.json()).groups;
+        const current = puppetSel.value;
+        const inGroup = new Set();
+        if (!puppets.length){
+          // status message: the player has no characters yet
+          puppetSel.innerHTML = '<option value="__none__" selected>' +
+            '\u2014 You have no puppets yet \u2014</option>';
+          syncImages();
+          return;
+        }
+        // effective selection: the player's current pick when valid, else
+        // the first puppet in display order (ungrouped, then groups)
+        const ungrouped = puppets.filter(p => !p.assoc || !groupNames.includes(p.assoc));
+        const display = ungrouped.concat(groupNames.flatMap(g =>
+          puppets.filter(p => p.assoc === gname)));
+        let eff = puppets.some(p => p.name === current) ? current : "";
+        if (!eff && display.length) eff = display[0].name;
+        let html = "";
+        for (const p of ungrouped)
+          html += `<option value="${esc(p.name)}" ${p.name === eff ? "selected" : ""}>${esc(p.name)}</option>`;
+        for (const gname of groupNames){
+          const members = puppets.filter(p => p.assoc === gname);
+          if (!members.length) continue;
+          html += '<option value="" disabled>\u2500\u2500\u2500\u2500</option>';
+          html += `<optgroup label="${esc(gname)}">`;
+          for (const p of members)
+            html += `<option value="${esc(p.name)}" ${p.name === eff ? "selected" : ""}>${esc(p.name)}</option>`;
+          html += '</optgroup>';
+        }
+        puppetSel.innerHTML = html;
+        syncImages();
+      } catch (e) { /* offline or not logged in — keep existing options */ }
+    }
+    window.addEventListener("message", (e) => {
+      if ((e.data || {}).type === "puppets-changed") syncPuppets();
+    });
+
+    // Image selector: FIFO order; default marked * and preselected;
+    // '-- Empty --' when the character has no images. The last choice is
+    // remembered per room+character and survives live pane re-renders.
+    // NOTE: the element is re-grabbed on every use — pane re-renders replace
+    // the DOM node, so cached references would go stale.
+    const imgKey = (p) => `et_img_${realm}_${p}`;
+    function imgSel(){ return document.getElementById("image"); }
+    function imgValue(){ const s = imgSel(); return s ? s.value : ""; }
+    function saveImageChoice(){
+      if (puppetSel && puppetSel.value !== "__none__" && imgSel())
+        localStorage.setItem(imgKey(puppetSel.value), imgSel().value);
+    }
+    async function syncImages(){
+      const sel = imgSel();
+      if (!sel || !puppetSel || puppetSel.value === "__none__"){
+        if (sel) sel.innerHTML = '<option value="">-- Empty --</option>';
+        return;
+      }
+      try {
+        const r = await fetch(`/api/puppet-images?puppet=${encodeURIComponent(puppetSel.value)}`);
+        if (!r.ok) return;
+        let images = (await r.json()).images;
+        if (!images.length){
+          // No curated list: fall back to the player's gallery images.
+          const g = await fetch("/api/gallery");
+          if (g.ok) images = (await g.json()).images.map(i => ({ filename: i.filename, is_default: false }));
+        }
+        if (!images.length){
+          sel.innerHTML = '<option value="">-- Empty --</option>';
+          return;
+        }
+        const saved = localStorage.getItem(imgKey(puppetSel.value));
+        sel.innerHTML = images.map(im => {
+          const label = (im.is_default ? "* " : "") + (im.caption || im.filename);
+          const chosen = (saved && im.filename === saved) || (!saved && im.is_default);
+          return `<option value="${esc(im.filename)}" ${chosen ? "selected" : ""}>${esc(label)}</option>`;
+        }).join("");
+      } catch (e) { /* keep current list */ }
+    }
+
+    // "Send To" selector: refresh the player list periodically; the last
+    // choice is remembered per room (survives re-renders and reloads).
+    const sendtoKey = `et_sendto_${realm}`;
+    function currentPuppet(){
+      return puppetSel && puppetSel.value !== "__none__" ? puppetSel.value : "";
+    }
+    async function syncPlayers(){
+      const sel = document.getElementById("sendto");
+      if (!sel) return;
+      try {
+        const r = await fetch(`/realm/${encodeURIComponent(realm)}/players`);
+        if (!r.ok) return;
+        const players = (await r.json()).players;
+        const current = localStorage.getItem(sendtoKey) || sel.value;
+        sel.innerHTML = '<option value="">Send to: everyone</option>' +
+          players.filter(p => p !== currentPuppet()).map(p =>
+            `<option value="${esc(p)}">Send to: ${esc(p)}</option>`).join("");
+        if ([...sel.options].some(o => o.value === current)) sel.value = current;
+        sel.onchange = () => localStorage.setItem(sendtoKey, sel.value);
+      } catch (e) { /* keep existing list on failure */ }
+    }
+    setInterval(syncPlayers, 10000);
+    syncPlayers();
+
+    // ask parent to size this frame to our content (bounded by the frameset)
+    function fit(){
+      top.postMessage({ type: "compose-height", px: document.body.scrollHeight + 16 }, "*");
+    }
+    window.addEventListener("load", fit);
+    window.addEventListener("resize", fit);
+    setTimeout(fit, 300);
+
+    // ---- chat pane formatting is PULL-based: the pane only re-renders when
+    // the user acts (sends a post or hits Refresh). Idle clients receive
+    // nothing. The server renders the pane from the realm's CURRENT templates
+    // at that moment; typed text and selections are preserved across the swap.
+    const inner = document.querySelector(".compose-inner");
+    async function refreshChatPane(){
+      try {
+        const r = await fetch(`/realm/${encodeURIComponent(realm)}/chatbox`);
+        if (!r.ok) return;
+        const data = await r.json();
+        // capture current state
+        saveImageChoice();               // keep the chosen image across the swap
+        const sendToEl = document.getElementById("sendto");
+        if (sendToEl) localStorage.setItem(sendtoKey, sendToEl.value);
+        const saved = {
+          body: body ? body.value : "",
+          puppet: puppetSel ? puppetSel.value : "__none__",
+          color: colorSel ? colorSel.value : "",
+          face: faceSel ? faceSel.value : "",
+          size: sizeSel ? sizeSel.value : "",
+          sendto: document.getElementById("sendto") ? document.getElementById("sendto").value : "",
+        };
+        inner.innerHTML = data.body;                   // swap in current template
+        bindChat();                                    // rebind handlers
+        // restore state where the controls still exist
+        const byId = (id) => document.getElementById(id);
+        if (byId("body")) byId("body").value = saved.body;
+        const setSel = (id, v) => {
+          const s = byId(id);
+          if (s && [...s.options].some(o => o.value === v)) s.value = v;
+        };
+        setSel("puppet", saved.puppet); setSel("color", saved.color);
+        setSel("face", saved.face);     setSel("size", saved.size);
+        setSel("sendto", saved.sendto);
+        syncImages(); syncPlayers(); fit();
+      } catch (e) { /* keep the current pane on failure */ }
+    }
+  </script>
+</body>
+</html>

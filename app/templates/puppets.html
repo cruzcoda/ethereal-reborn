@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+{% block title %}My Puppets{% endblock %}
+{% block pagetitle %}Puppet Management{% endblock %}
+{% block content %}
+<script>
+const PUPPETS = {{ puppets | map(attribute="name") | list | tojson }};
+const PUPPET_DATA = {};
+{% for p in puppets %}
+PUPPET_DATA[{{ p["name"] | tojson }}] = {
+  name: {{ p["name"] | tojson }},
+  tagline: {{ p["tagline"] | tojson }},
+  description: {{ p["description"] | tojson }},
+  avatar: {{ p["avatar"] | tojson }},
+  assoc: {{ (p["assoc"] or "") | tojson }}
+};
+{% endfor %}
+</script>
+
+<!-- ============ CHARACTER LIST VIEW ============ -->
+<div id="view-list">
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">My Characters (Puppets)</td></tr>
+  <tr><td class="fancy_follow">Select a character, then choose an action below</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank">
+    <select id="charlist" size="8" style="width: 100%">
+      {% for p in puppets %}
+      <option value="{{ p['name'] }}">{{ p["name"] }}{% if p["tagline"] %} — {{ p["tagline"] }}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank" align="center">
+    <button onclick="openCreate()">Create</button>
+    <button onclick="openEdit()" id="btn-edit">Edit</button>
+    <button onclick="askDelete()" id="btn-delete">Delete</button>
+  </td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank" align="center">
+    <a class="MENUB" href="/puppets/export" title="Download all your characters as a JSON file">Export</a>
+    <form method="post" action="/puppets/import" enctype="multipart/form-data" style="display:inline"
+          onsubmit="if(!this.file.value) return false;">
+      <label class="MENUB" style="cursor:pointer">Import<input name="file" type="file"
+        accept=".json" style="display:none" onchange="this.form.submit()"></label>
+    </form>
+  </td></tr>
+  {% if imported is defined and imported %}
+  <tr><td class="fancy_blank" align="center"><span class="muted">Imported {{ imported }} character(s).</span></td></tr>
+  {% endif %}
+ </table>
+
+ <div class="fancy_help">
+  <b>Quick Help</b><br><br>
+  Puppets are the characters you bring into the realms. Select one from the list
+  to edit or delete it, or create a brand new one. Each puppet has its own name,
+  description and appearance.
+ </div>
+</div>
+</div>
+
+<!-- ============ CHARACTER EDIT VIEW ============ -->
+<div id="view-edit" style="display: none">
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title" colspan="2">Edit Character</td></tr>
+  <tr><td class="fancy_follow" colspan="2">
+    Character:
+    <select id="edit-switch" onchange="switchCharacter(this.value)">
+    </select>
+  </td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <form method="post" action="/puppets/save" id="edit-form">
+   <input type="hidden" name="original" id="f-original" value="">
+   <tr><td class="fancy_blank" colspan="2">
+     Name <input name="name" id="f-name" required><br><br>
+     Tagline <input name="tagline" id="f-tagline" size="50"><br><br>
+     Description<br>
+     <textarea name="description" id="f-description" rows="6" style="width: 100%"></textarea><br><br>
+     <label><input type="checkbox" name="is_default" id="f-default" value="1">
+     Default character <span class="muted">(shown as selected on the main view; does not affect room lists)</span></label><br><br>
+     <b>Images</b> <span class="muted">(FIFO order; the default is marked * and used on fresh entry)</span>
+     <div id="img-list" class="stack" style="margin-top: 4px"></div>
+     <div class="row" style="margin-top: 6px">
+       <select id="img-pick" style="flex:1" title="Gallery images"></select>
+       <input id="img-url" placeholder="…or external image URL" style="flex:1" class="mono">
+       <button type="button" onclick="addImage()">Add</button>
+     </div>
+     <span class="muted">Add from your <a class="DARK" href="/gallery">gallery</a>, or paste an externally hosted image URL.</span><br><br>
+     <b>Puppet Group</b> <span class="muted">(organizes this character in the room's puppet list)</span>
+     <div class="row" style="margin-top: 4px">
+       <select name="assoc" id="f-group" style="flex:1">
+         <option value="">Ungrouped</option>
+       </select>
+     </div>
+     <div id="grp-editor" class="stack" style="margin-top: 6px">
+       <select id="grp-sel" size="4" style="width: 100%"></select>
+       <div class="row">
+         <button type="button" onclick="grpCreate()">Create</button>
+         <button type="button" onclick="grpEdit()" id="grp-editbtn">Edit</button>
+         <button type="button" onclick="grpDelete()" id="grp-delbtn">Delete</button>
+       </div>
+       <div id="grp-form" style="display: none">
+         <input id="grp-name" placeholder="Group name (3-25 characters)" style="width: 100%">
+         <div class="row" style="margin-top: 4px">
+           <button type="button" onclick="grpSave()">Save group</button>
+           <button type="button" onclick="grpCancel()">Cancel</button>
+         </div>
+       </div>
+     </div><br>
+     <span class="muted">Formatting: newlines are kept; HTML &lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;center&gt; &lt;br&gt;
+     &lt;span style="…"&gt; &lt;img src="…"&gt; &lt;a href="…"&gt; allowed. Macros:
+     <span class="mono">&lt;&lt;Name&gt;&gt;</span> <span class="mono">&lt;&lt;Tagline&gt;&gt;</span>
+     <span class="mono">&lt;&lt;Datetime&gt;&gt;</span></span>
+   </td></tr>
+   <tr><td class="fancy_div" colspan="2"></td></tr>
+   <tr><td class="fancy_blank" colspan="2" align="center">
+     <button>Save character</button>
+     <button type="button" onclick="exportCharacter()"
+             title="Download this character (with its image list) as JSON">Export character</button>
+     <label class="MENUB" style="cursor:pointer" title="Import a character JSON (merges by name)">
+       Import character<input type="file" accept=".json" style="display:none"
+         onchange="importCharacter(this)"></label>
+     <button type="button" onclick="showList()">Back to list</button>
+   </td></tr>
+  </form>
+ </table>
+
+ <!-- Live preview: renders the character card as it appears in a room.
+      Styles below mirror the thread frame's default post template exactly. -->
+ <div class="fancy_help" style="background:#0b141b; border-color:#3d6478; color:#c6d6df">
+   <b style="color:#dcebf3">Live preview</b> <span class="muted">— how this character appears in a room</span>
+   <div id="char-preview" style="margin-top: 8px"></div>
+ </div>
+ <style>
+   /* Default post template (mirrors thread.html defaults), scoped to the preview */
+   #char-preview { font-family: Verdana, Times, Serif; font-size: 10pt; color: #c6d6df; }
+   #char-preview .post { min-height: 100px; width: 98%; text-align: left; padding: 4px 6px;
+     border: none; margin-bottom: 3px; background: transparent; color: #c6d6df;
+     display: flex; align-items: stretch; gap: 8px; }
+   #char-preview .post-imgcol { flex: 0 0 auto; max-width: 360px; display: flex;
+     align-items: flex-start; justify-content: flex-start; border-right: none;
+     padding-right: 8px; }
+   #char-preview .post-imgcol img { display: block; max-width: 360px;
+     width: auto; height: auto; }
+   #char-preview .post-content { flex: 1; min-width: 0; display: flex;
+     flex-direction: column; align-items: stretch; text-align: left; }
+   #char-preview .post-header { font-size: 12px; }
+   #char-preview .post-header .who, #char-preview .post .who { color: #eef5f9; font-weight: bold; }
+   #char-preview .post-sub { margin-top: 2px; }
+   #char-preview .post-sub .tagline { color: #909090; font-style: italic; }
+   #char-preview .post-sub .stamp, #char-preview .post .stamp { color: #3d6478;
+     font-size: 9px; margin-left: .5rem; font-family: Verdana; }
+   #char-preview .post-desc { margin-top: 3px; color: #909090; white-space: pre-wrap; }
+   #char-preview .post-body { margin-top: 4px; white-space: pre-wrap; }
+ </style>
+</div>
+</div>
+
+<!-- ============ DELETE CONFIRMATION MODAL ============ -->
+<div id="delete-overlay" class="preview-overlay" hidden>
+  <div class="preview-box" style="width: 22rem;">
+    <div class="preview-bar"><b>Delete character</b></div>
+    <div style="padding: 1rem;">
+      Are you sure you want to delete <b id="delete-name"></b>?<br><br>
+      This cannot be undone.
+      <div style="text-align: center; margin-top: 1rem;">
+        <button id="delete-yes">Yes, delete</button>
+        <button type="button" onclick="closeDelete()">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- character image list management ----
+function imgRow(name, file, isDefault, caption){
+  const row = document.createElement("div");
+  row.className = "row";
+  row.style.justifyContent = "space-between";
+  row.dataset.file = file;              // preview reads the path from here
+  const label = document.createElement("span");
+  label.className = "mono";
+  label.textContent = (isDefault ? "* " : "") + (caption || file);
+  row.appendChild(label);
+  const btns = document.createElement("span");
+  if (!isDefault){
+    const d = document.createElement("button");
+    d.type = "button"; d.textContent = "Set default";
+    d.onclick = () => postImg("default", name, file);
+    btns.appendChild(d);
+  }
+  const eye = document.createElement("button");
+  eye.type = "button"; eye.textContent = "👁️";
+  eye.title = "Show this image in the preview";
+  eye.onclick = () => { previewImages[name] = file; renderPreview(); };
+  btns.appendChild(eye);
+  const r = document.createElement("button");
+  r.type = "button"; r.className = "danger"; r.textContent = "Remove";
+  r.onclick = () => postImg("remove", name, file);
+  btns.appendChild(r);
+  row.appendChild(btns);
+  return row;
+}
+const previewImages = {};   // character name -> image shown in preview (session only)
+function postImg(action, name, file){
+  const fd = new FormData();
+  fd.append("puppet", name); fd.append("filename", file);
+  fetch("/puppets/images/" + action, { method: "POST", body: fd })
+    .then(() => refreshImages(name));
+}
+function refreshImages(name){
+  const listEl = document.getElementById("img-list");
+  listEl.innerHTML = "";
+  fetch(`/api/puppet-images?puppet=${encodeURIComponent(name)}`)
+    .then(r => r.json()).then(d => {
+      if (!d.images.length){
+        const e = document.createElement("span");
+        e.className = "muted"; e.textContent = "-- Empty --";
+        listEl.appendChild(e);
+      } else d.images.forEach(im =>
+        listEl.appendChild(imgRow(name, im.filename, im.is_default, im.caption)));
+    });
+}
+function addImage(){
+  const name = document.getElementById("f-name").value.trim();
+  const url = document.getElementById("img-url").value.trim();
+  const pick = document.getElementById("img-pick");
+  const file = url || pick.value;                 // external URL wins if typed
+  if (!name || !file) return;
+  if (url) document.getElementById("img-url").value = "";
+  postImg("add", name, file);
+}
+(function refreshPicker(){
+  fetch("/api/gallery").then(r => r.json()).then(d => {
+    const pick = document.getElementById("img-pick");
+    pick.innerHTML = (d.images || []).map(i => {
+      const base = i.filename.split("/").pop();   // FileName.Type only
+      const cap = (i.caption || "").trim();
+      return `<option value="${i.filename}">${cap ? cap + " — " + base : base}</option>`;
+    }).join("") || '<option value="">(gallery is empty)</option>';
+  });
+})();
+
+const list = document.getElementById("charlist");
+const editSwitch = document.getElementById("edit-switch");
+
+function selectedName(){ return list.value; }
+
+function refreshButtons(){
+  const has = !!selectedName();
+  document.getElementById("btn-edit").disabled = !has;
+  document.getElementById("btn-delete").disabled = !has;
+}
+list.addEventListener("change", refreshButtons);
+refreshButtons();
+
+// ---- Puppet Groups (the original's Associations) ----
+let userGroups = [];
+function pEsc(s){ const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function rebuildGroupOptions(preserve){
+  const fg = document.getElementById("f-group");
+  const cur = preserve !== undefined ? preserve : fg.value;
+  fg.innerHTML = '<option value="">Ungrouped</option>' +
+    userGroups.map(n => `<option value="${pEsc(n)}">${pEsc(n)}</option>`).join("");
+  if ([...fg.options].some(o => o.value === cur)) fg.value = cur;
+}
+function refreshGroups(cb){
+  Promise.all([
+    fetch("/api/puppet-groups"),
+    fetch("/api/puppets")
+  ]).then(([gr, pr]) => Promise.all([gr.json(), pr.json()])).then(([gd, pd]) => {
+    userGroups = gd.groups;
+    // member counts per group, so the list shows real data
+    const counts = {};
+    for (const p of pd.puppets)
+      if (p.assoc) counts[p.assoc] = (counts[p.assoc] || 0) + 1;
+    const sel = document.getElementById("grp-sel");
+    sel.innerHTML = userGroups.length
+      ? userGroups.map(n => {
+          const c = counts[n] || 0;
+          return `<option value="${pEsc(n)}">${pEsc(n)} — ${c} character${c === 1 ? "" : "s"}</option>`;
+        }).join("")
+      : '<option value="">-- No groups defined --</option>';
+    rebuildGroupOptions();
+    if (cb) cb();
+  });
+}
+let grpMode = "", grpOriginal = "";
+function grpCreate(){
+  grpMode = "create"; grpOriginal = "";
+  document.getElementById("grp-form").style.display = "";
+  document.getElementById("grp-name").value = "";
+  document.getElementById("grp-name").focus();
+}
+function grpEdit(){
+  const name = document.getElementById("grp-sel").value;
+  if (!name) return;
+  grpMode = "edit"; grpOriginal = name;
+  document.getElementById("grp-form").style.display = "";
+  document.getElementById("grp-name").value = name;
+  document.getElementById("grp-name").focus();
+}
+function grpDelete(){
+  const name = document.getElementById("grp-sel").value;
+  if (!name) return;
+  if (!confirm(`Delete group "${name}"? Its characters become ungrouped.`)) return;
+  postGroup("delete", { name });
+}
+function grpCancel(){
+  document.getElementById("grp-form").style.display = "none";
+  grpMode = "";
+}
+function grpSave(){
+  const name = document.getElementById("grp-name").value.trim();
+  if (!name){ alert("Enter a group name (3-25 characters)."); return; }
+  const fields = { name };
+  if (grpMode === "edit") fields.original = grpOriginal;
+  postGroup(grpMode === "edit" ? "rename" : "add", fields);
+  document.getElementById("grp-form").style.display = "none";
+}
+function postGroup(action, fields){
+  const fd = new FormData();
+  for (const k in fields) fd.append(k, fields[k]);
+  fetch("/puppets/groups/" + action, { method: "POST", body: fd })
+    .then(r => {
+      if (!r.ok) return r.text().then(t => alert("Group change failed."));
+      // keep the open character form pointing at the right group
+      const fg = document.getElementById("f-group");
+      if (action === "rename" && fg.value === fields.original) fg.value = fields.name;
+      if (action === "delete" && fg.value === fields.name) fg.value = "";
+      refreshGroups();
+    });
+}
+refreshGroups();
+
+function showList(){
+  document.getElementById("view-edit").style.display = "none";
+  document.getElementById("view-list").style.display = "";
+}
+
+const DEFAULT_PUPPET = {{ (user["default_puppet"] or "") | tojson }};
+function fillForm(name){
+  const d = PUPPET_DATA[name] || { name: "", tagline: "", description: "", avatar: "" };
+  document.getElementById("f-original").value = name || "";
+  document.getElementById("f-name").value = d.name;
+  document.getElementById("f-tagline").value = d.tagline;
+  document.getElementById("f-description").value = d.description;
+  document.getElementById("f-default").checked = (name !== "" && name === DEFAULT_PUPPET);
+  const setGroup = () => {
+    const fg = document.getElementById("f-group");
+    const want = (PUPPET_DATA[name] || {}).assoc || "";
+    fg.value = [...fg.options].some(o => o.value === want) ? want : "";
+  };
+  if (name){ refreshImages(name); refreshGroups(setGroup); renderPreview(); }
+  else rebuildGroupOptions("");
+}
+
+function openCreate(){
+  // Blank edit screen
+  delete previewImages[currentEditName];
+  currentEditName = "";
+  document.getElementById("f-original").value = "";
+  document.getElementById("f-name").value = "";
+  document.getElementById("f-tagline").value = "";
+  document.getElementById("f-description").value = "";
+  document.getElementById("f-default").checked = false;
+  document.getElementById("img-list").innerHTML = '<span class="muted">-- Empty -- (save the character first, then add images)</span>';
+  document.getElementById("char-preview").innerHTML = '<span class="muted">Preview appears after the character is saved.</span>';
+  buildSwitch("", true);
+  document.getElementById("view-list").style.display = "none";
+  document.getElementById("view-edit").style.display = "";
+}
+
+function openEdit(){
+  const name = selectedName();
+  if (!name) return;
+  currentEditName = name;
+  fillForm(name);
+  buildSwitch(name, false);
+  document.getElementById("view-list").style.display = "none";
+  document.getElementById("view-edit").style.display = "";
+}
+
+function buildSwitch(current, isNew){
+  editSwitch.innerHTML = "";
+  const optNew = document.createElement("option");
+  optNew.value = ""; optNew.textContent = "— new character —";
+  editSwitch.appendChild(optNew);
+  PUPPETS.forEach(n => {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = n;
+    editSwitch.appendChild(o);
+  });
+  editSwitch.value = isNew ? "" : current;
+}
+
+function switchCharacter(name){
+  if (name === ""){ openCreate(); return; }
+  currentEditName = name;
+  fillForm(name);
+  renderPreview();
+}
+
+// Delete confirmation modal
+function askDelete(){
+  const name = selectedName();
+  if (!name) return;
+  document.getElementById("delete-name").textContent = name;
+  document.getElementById("delete-yes").onclick = () => {
+    const fd = new FormData();
+    fd.append("name", name);
+    const f = document.createElement("form");
+    f.method = "POST"; f.action = "/puppets/delete";
+    f.innerHTML = '<input type="hidden" name="name" value="' + name.replace(/"/g, "&quot;") + '">';
+    document.body.appendChild(f);
+    f.submit();
+  };
+  document.getElementById("delete-overlay").hidden = false;
+}
+function closeDelete(){ document.getElementById("delete-overlay").hidden = true; }
+document.getElementById("delete-overlay").addEventListener("click", (e) => {
+  if (e.target.id === "delete-overlay") closeDelete();
+});
+
+// ---- live preview: mini post exactly like the room renders them ----
+function pEsc(s){ const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function pUnescapeAllowed(t){
+  return t
+    .replace(/&lt;(\/?)(b|i|u|center|br|hr)\s*\/?&gt;/gi, "<$1$2>")
+    .replace(/&lt;span\s+style=(?:&quot;|")([^"&]*(?:&(?!gt;)[^"&]*)*)(?:&quot;|")\s*&gt;/gi,
+             (m, s) => `<span style="${s.replace(/javascript:|expression\(|url\(/gi, "")}">`)
+    .replace(/&lt;\/span&gt;/gi, "</span>")
+    .replace(/&lt;img\s+src=(?:&quot;|")([^"&]*(?:&(?!gt;)[^"&]*)*)(?:&quot;|")\s*\/?&gt;/gi,
+             (m, src) => /javascript:|data:/i.test(src) ? m : `<img src="${src}">`)
+    .replace(/&lt;a\s+href=(?:&quot;|")([^"&]*(?:&(?!gt;)[^"&]*)*)(?:&quot;|")\s*&gt;/gi,
+             (m, href) => /javascript:|data:/i.test(href) ? m
+               : `<a href="${href}" target="_blank" rel="noopener noreferrer">`)
+    .replace(/&lt;\/a&gt;/gi, "</a>");
+}
+function pMacros(text, name, tagline){
+  const when = new Date().toLocaleString();
+  return text
+    .split("<<Name>>").join(pEsc(name)).split("&lt;&lt;Name&gt;&gt;").join(pEsc(name))
+    .split("<<Tagline>>").join(pEsc(tagline)).split("&lt;&lt;Tagline&gt;&gt;").join(pEsc(tagline))
+    .split("<<Datetime>>").join(pEsc(when)).split("&lt;&lt;Datetime&gt;&gt;").join(pEsc(when));
+}
+function renderPreview(){
+  const name = document.getElementById("f-name").value.trim();
+  if (!name) return;
+  const tagline = document.getElementById("f-tagline").value;
+  const description = document.getElementById("f-description").value;
+  // preview image: 👁️ selection wins; otherwise the default (marked *)
+  let av = previewImages[name]
+         || (PUPPET_DATA[currentEditName] || {}).avatar || "";
+  if (av && !av.startsWith("/") && !/^(https?:)?\/\//.test(av)) av = "/media/" + av;
+  const avImg = av ? `<div class="post-imgcol"><img src="${pEsc(av)}"></div>` : "";
+  const raw = pEsc(description);
+  const has = (m) => raw.includes(m) || raw.includes(m.replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+  const full = has("<<Name>>") && has("<<Tagline>>") && has("<<Datetime>>");
+  const desc = description
+    ? `<div class="post-desc">${pMacros(pUnescapeAllowed(pEsc(description)), name, tagline)}</div>` : "";
+  const tag = tagline ? `<span class="tagline">${pMacros(pEsc(tagline), name, tagline)}</span>` : "";
+  const header = full ? "" : (
+    `<div class="post-header"><span class="who">${pEsc(name)}</span></div>` +
+    `<div class="post-sub">${tag}<span class="stamp">${pEsc(new Date().toLocaleString())}</span></div>`);
+  document.getElementById("char-preview").innerHTML =
+    `<div style="background:#101d26; border:1px solid #3d6478; padding:6px; width:98%;">` +
+    `<div class="post" style="min-height:100px;">${avImg}` +
+    `<div class="post-content">${header}${desc}` +
+    `<div class="post-body"><span>This is your post on decoration.</span></div>` +
+    `</div></div></div>`;
+}
+
+// Save stays in the editor: submit via fetch, then reload editor + preview.
+document.getElementById("edit-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(document.getElementById("edit-form"));
+  const r = await fetch("/puppets/save", { method: "POST", body: fd });
+  if (r.ok) location.href = "/puppets?edit=" + encodeURIComponent(fd.get("name"));
+});
+
+// Per-character export/import
+function exportCharacter(){
+  const name = document.getElementById("f-original").value.trim();
+  if (!name){ alert("Save the character first, then export."); return; }
+  location.href = "/puppets/export?puppet=" + encodeURIComponent(name);
+}
+function importCharacter(input){
+  if (!input.files.length) return;
+  const fd = new FormData();
+  fd.append("file", input.files[0]);
+  fetch("/puppets/import", { method: "POST", body: fd })
+    .then(r => { if (r.ok) location.reload(); else r.text().then(t => alert("Import failed: " + t)); })
+    .catch(() => alert("Import failed."));
+}
+
+// deep-link: /puppets?edit=Name opens the editor (used right after saving)
+const EDIT_TARGET = {{ (request.query_params.get("edit") or "") | tojson }};
+let currentEditName = "";
+if (EDIT_TARGET && PUPPET_DATA[EDIT_TARGET]){
+  list.value = EDIT_TARGET;
+  openEdit();
+}
+</script>
+{% endblock %}

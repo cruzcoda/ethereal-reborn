@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ realm["name"] }} — landing{% endblock %}
+{% block pagetitle %}{{ realm["name"] }}{% endblock %}
+{% block content %}
+{{ splash_body | safe }}
+{% endblock %}

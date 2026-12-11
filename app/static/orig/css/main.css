@@ -1,0 +1,153 @@
+/* main.css - site chrome for Ethereal Reborn.
+   Dark theme, recreated from the original realm.css palette:
+   black ground, #22394a panels, gray widgets, Verdana. */
+
+/* Base */
+BODY {
+  BACKGROUND-COLOR: #0b141b;
+  COLOR: #c6d6df;
+  FONT-FAMILY: Verdana, Times, Serif;
+  FONT-SIZE: 10pt;
+  MARGIN: 0px;
+}
+A { COLOR: #c6d6df; TEXT-DECORATION: none; WHITE-SPACE: nowrap; }
+A:HOVER { COLOR: #eef5f9; BACKGROUND-COLOR: transparent; }
+A.DARK { COLOR: #3d6478; }
+A.DARK:HOVER { COLOR: #eef5f9; }
+TD, DIV, P, LI { COLOR: #c6d6df; FONT-FAMILY: Verdana, Times, Serif; FONT-SIZE: 10pt; }
+INPUT, SELECT, TEXTAREA {
+  FONT-FAMILY: Verdana, Times, Serif;
+  FONT-SIZE: 11px;
+  BACKGROUND-COLOR: #33566b;
+  COLOR: #eef5f9;
+  BORDER: 1px solid #eef5f9;
+}
+BUTTON, input[type=submit] {
+  FONT-FAMILY: Verdana, Times, Serif;
+  FONT-SIZE: 11px;
+  BACKGROUND-COLOR: #33566b;
+  COLOR: #eef5f9;
+  BORDER: 1px solid #eef5f9;
+  PADDING: 2px 10px;
+  CURSOR: pointer;
+}
+BUTTON:HOVER { BACKGROUND-COLOR: #16242f; }
+BUTTON.danger { BACKGROUND-COLOR: #7a3d4c; }
+
+/* Wrapper structure (header / menu / work / footer) */
+TABLE.wrapper { WIDTH: 100%; HEIGHT: 100%; BORDER-SPACING: 0; }
+TD.header {
+  BACKGROUND-COLOR: #22394a;
+  BORDER-BOTTOM: 1px solid #3d6478;
+  MARGIN: 0px;
+  PADDING: 4px 8px;
+}
+.header_left { FLOAT: left; }
+.header_right { FLOAT: right; MARGIN-TOP: 5px; MARGIN-RIGHT: 5px; }
+.header_right IMG { BORDER: 0; MARGIN-LEFT: 4px; }
+.header_image { VERTICAL-ALIGN: -10px; }
+.title { MARGIN-LEFT: 15px; COLOR: #eef5f9; FONT-SIZE: 12px; FONT-WEIGHT: bold; }
+
+TD.menurow { BACKGROUND-COLOR: #0b141b; TEXT-ALIGN: right; PADDING: 3px 6px; }
+A.MENUA {
+  COLOR: #eef5f9; BACKGROUND-COLOR: #33566b;
+  BORDER: 1px solid #eef5f9; MARGIN: 1px; PADDING: 0 .5em;
+  FONT-SIZE: 11px; WHITE-SPACE: nowrap; TEXT-DECORATION: none;
+  DISPLAY: inline-block;
+}
+A.MENUA:HOVER { BACKGROUND-COLOR: #16242f; COLOR: #eef5f9; }
+A.MENUB {
+  COLOR: #eef5f9; BACKGROUND-COLOR: #33566b;
+  BORDER: 1px solid #eef5f9; PADDING: 0 .5em; MARGIN: 1px;
+  FONT-SIZE: 11px; WHITE-SPACE: nowrap; TEXT-DECORATION: none;
+  DISPLAY: inline-block;
+}
+A.MENUB:HOVER { BACKGROUND-COLOR: #16242f; COLOR: #eef5f9; }
+
+TD.workcell { HEIGHT: 100%; VERTICAL-ALIGN: top; PADDING: 10px; }
+DIV.work { MARGIN: 0 auto; }
+TD.footer {
+  BACKGROUND-COLOR: #22394a;
+  BORDER-TOP: 1px solid #3d6478;
+  TEXT-ALIGN: center;
+  PADDING: 4px;
+}
+.copy { COLOR: #dcebf3; }
+
+/* The fancy panel set (dark variant) */
+DIV.fancy_holder { WIDTH: 720px; MAX-WIDTH: 96vw; MARGIN: 10px auto; TEXT-ALIGN: left; }
+TABLE.fancy {
+  WIDTH: 100%;
+  BACKGROUND-COLOR: #101d26;
+  BORDER: 1px solid #3d6478;
+  BORDER-STYLE: groove;
+  BORDER-COLLAPSE: collapse;
+}
+TD.fancy_title {
+  BACKGROUND-COLOR: #274F60;
+  COLOR: #eef5f9;
+  FONT-WEIGHT: bold;
+  FONT-SIZE: 12px;
+  PADDING: 5px 6px;
+  BORDER: 1px solid #eef5f9;
+  BORDER-WIDTH: 0 0 1px 0;
+}
+TD.fancy_follow {
+  BACKGROUND-COLOR: #22394a;
+  COLOR: #eef5f9;
+  PADDING: 3px 6px;
+}
+TD.fancy_sub {
+  BACKGROUND-COLOR: #16242f;
+  COLOR: #eef5f9;
+  FONT-WEIGHT: bold;
+  PADDING: 3px 6px;
+}
+TD.fancy_blank { PADDING: 4px 6px; BACKGROUND-COLOR: #101d26; }
+TD.fancy_div { HEIGHT: 8px; BACKGROUND-COLOR: #0b141b; }
+DIV.fancy_help {
+  MARGIN-TOP: 8px;
+  BACKGROUND-COLOR: #16242f;
+  COLOR: #c6d6df;
+  BORDER: 1px solid #eef5f9;
+  PADDING: 6px;
+}
+DIV.fancy_help B { COLOR: #eef5f9; }
+
+/* Portal: character panel beside realm list */
+DIV.portal-cols { DISPLAY: flex; GAP: 14px; ALIGN-ITEMS: flex-start; JUSTIFY-CONTENT: center; }
+DIV.portal-chars { WIDTH: 240px; FLEX: 0 0 240px; }
+DIV.portal-realms { WIDTH: 620px; MAX-WIDTH: 100%; }
+
+/* Lists of realms/entries on portal page */
+TABLE.ROOMS { WIDTH: 100%; BORDER-COLLAPSE: collapse; }
+TABLE.ROOMS TD { PADDING: 3px 6px; BORDER-BOTTOM: 1px solid #16242f; }
+TR.roomrow:HOVER { BACKGROUND-COLOR: #16242f; }
+.roomname { FONT-SIZE: 14pt; FONT-WEIGHT: bold; COLOR: #dcebf3; }
+.countbadge { MARGIN-LEFT: 8px; PADDING: 1px 6px; BORDER: 1px solid #3d6478;
+  BORDER-RADIUS: 8px; FONT-SIZE: 9px; COLOR: #909090; }
+
+/* Small utility */
+.muted { COLOR: #3d6478; }
+.error { COLOR: #ff6b6b; FONT-WEIGHT: bold; }
+.mono { FONT-FAMILY: "Courier New", monospace; }
+IMG.thumb { MAX-WIDTH: 280px; WIDTH: auto; HEIGHT: auto; OBJECT-FIT: contain;
+  BORDER: 1px solid #3d6478; }
+IMG.avatar { WIDTH: 48px; HEIGHT: 48px; OBJECT-FIT: cover; BORDER: 1px solid #3d6478; VERTICAL-ALIGN: middle; }
+
+/* Floating modal windows (admin chat-pane preview, puppet editor) */
+.preview-overlay { POSITION: fixed; INSET: 0; BACKGROUND: rgba(0,0,0,.7); Z-INDEX: 100;
+  DISPLAY: flex; ALIGN-ITEMS: center; JUSTIFY-CONTENT: center; }
+.preview-overlay[hidden] { DISPLAY: none; }
+.preview-box { BACKGROUND: #101d26; BORDER: 1px solid #eef5f9; WIDTH: min(52rem, 92vw);
+  MAX-HEIGHT: 88vh; DISPLAY: flex; FLEX-DIRECTION: column; }
+.preview-bar { DISPLAY: flex; GAP: 1rem; ALIGN-ITEMS: center; PADDING: .5rem 1rem;
+  BACKGROUND: #274F60; COLOR: #eef5f9; BORDER-BOTTOM: 1px solid #eef5f9; }
+.preview-bar button { MARGIN-LEFT: auto; }
+.preview-stage { PADDING: 1rem; OVERFLOW: auto; BACKGROUND: #0b141b; MARGIN: 1rem; }
+
+/* Sample/chat form styling (mirrors compose pane defaults) */
+.say { DISPLAY: flex; FLEX-DIRECTION: column; GAP: .4rem; }
+.say-row { DISPLAY: flex; GAP: .4rem; ALIGN-ITEMS: stretch; }
+.say-row textarea { FLEX: 1; }
+.say-buttons { DISPLAY: flex; FLEX-DIRECTION: column; GAP: .3rem; }

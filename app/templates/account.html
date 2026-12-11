@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block pagetitle %}Account Options{% endblock %}
+{% block content %}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Account — {{ user["login"] }}</td></tr>
+  <tr><td class="fancy_follow">Profile details and password</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <form method="post" action="/account/save">
+   <tr><td class="fancy_blank">
+     Display name <input name="name" value="{{ user['name'] }}" required><br><br>
+     Email <input name="email" type="email" value="{{ user['email'] }}"><br><br>
+     <span class="muted">To change your password, fill in both password fields. Otherwise leave them blank.</span><br><br>
+     Current password <input name="old_password" type="password"><br><br>
+     New password <input name="new_password" type="password">
+   </td></tr>
+   {% if error %}<tr><td class="fancy_blank error">{{ error }}</td></tr>{% endif %}
+   <tr><td class="fancy_div"></td></tr>
+   <tr><td class="fancy_blank" align="center"><button>Save account</button></td></tr>
+  </form>
+ </table>
+</div>
+
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Personal Storage</td></tr>
+  <tr><td class="fancy_follow">
+    Your files live under your own username. Reference them directly in character
+    or room formatting with relative links, e.g.
+    <span class="mono">&lt;img src="{{ storage_path }}file.png"&gt;</span>
+  </td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank">
+    Base path: <span class="mono">{{ storage_path }}</span>
+    (<a class="DARK" href="/gallery">open gallery / upload images</a>)
+  </td></tr>
+  {% for g in gallery %}
+  <tr>
+   <td class="fancy_blank">
+     <img class="avatar" src="/media/{{ g['filename'] }}" alt=""> {{ g["filename"] }}
+     {% if g["caption"] %}<span class="muted">— {{ g["caption"] }}</span>{% endif %}
+   </td>
+  </tr>
+  {% endfor %}
+  {% for f in extra_files %}
+  <tr><td class="fancy_blank"><span class="mono">{{ f }}</span> <span class="muted">(untracked file)</span></td></tr>
+  {% endfor %}
+ </table>
+
+ <div class="fancy_help">
+  <b>Quick Help</b><br><br>
+  Anything you upload lands in your personal folder, named after your login.
+  Use the shown base path in any src or href — puppet avatars, room header
+  images, or custom room HTML/CSS backgrounds.
+ </div>
+</div>
+{% endblock %}

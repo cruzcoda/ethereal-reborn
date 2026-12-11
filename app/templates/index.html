@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Realms{% endblock %}
+{% block pagetitle %}Realm Selection{% endblock %}
+{% block content %}
+<div class="portal-cols">
+  {% if user %}
+  <!-- Left: character selection -->
+  <div class="portal-chars">
+   <table class="fancy" cellspacing="0" style="width: 100%">
+    <tr><td class="fancy_title">Your Characters</td></tr>
+    <tr><td class="fancy_follow">Who are you playing as?</td></tr>
+    <tr><td class="fancy_div"></td></tr>
+    <tr><td class="fancy_blank">
+      <select id="default-puppet" style="width: 100%">
+        <option value="">(default character)</option>
+        {% for p in puppets %}
+        <option value="{{ p['name'] }}" {% if effective == p["name"] %}selected{% endif %}>
+          {{ p["name"] }}{% if p["tagline"] %} — {{ p["tagline"] }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      <p class="muted" style="margin: 6px 0 0">
+        Pick a character to enter rooms as. Choosing <i>(default character)</i>
+        uses the account's default instead.
+        Manage characters in <a class="DARK" href="/puppets">Puppets</a>.
+      </p>
+    </td></tr>
+    <tr><td class="fancy_div"></td></tr>
+    <tr><td class="fancy_blank" align="center"><button onclick="location.href='/puppets'">Manage characters</button></td></tr>
+   </table>
+  </div>
+  {% endif %}
+
+  <!-- Right: realm list -->
+  <div class="portal-realms">
+   <table class="fancy" cellspacing="0">
+    <tr><td class="fancy_title" colspan="2">Select a Realm</td></tr>
+    <tr><td class="fancy_follow" colspan="2">Choose a room below to enter{% if not user %} — you must <a href="/login">log in</a> first{% endif %}</td></tr>
+    <tr><td class="fancy_div" colspan="2"></td></tr>
+    {% for r in realms %}
+    <tr class="roomrow">
+     <td class="fancy_blank">
+       <a class="DARK" href="/realm/{{ r['name'] }}"><span class="roomname">{{ r["name"] }}</span>{% if r["password"] %} 🔒{% endif %}</a>
+       <span class="countbadge" title="Characters currently in this room">👤 {{ counts.get(r['name'], 0) }}</span>
+       {% if r["description"] %}<br>{{ r["description"] }}{% endif %}
+       <span class="muted">{{ r["genre"] }} · {{ r["rating"] }}</span>
+     </td>
+     <td class="fancy_blank" align="right" valign="middle">
+       <a class="MENUB" href="/realm/{{ r['name'] }}">Join</a>
+     </td>
+    </tr>
+    <tr><td class="fancy_div" colspan="2"></td></tr>
+    {% else %}
+    <tr><td class="fancy_blank" colspan="2">No realms yet. The administrator can create one in the <a class="DARK" href="/admin">management panel</a>.</td></tr>
+    {% endfor %}
+   </table>
+
+   <div class="fancy_help">
+    <b>Quick Help</b><br><br>
+    Realms are the chat rooms of Ethereal Reborn. Rooms marked with a lock require
+    a password from the room's owner. Once inside, select a puppet (character) and
+    speak — use /me for emotes and /exit to leave.
+   </div>
+  </div>
+</div>
+
+{% if user %}
+<script>
+document.getElementById("default-puppet").addEventListener("change", async (e) => {
+  const fd = new FormData();
+  fd.append("name", e.target.value);
+  const r = await fetch("/session/puppet", { method: "POST", body: fd });
+  if (!r.ok) location.reload();
+});
+</script>
+{% endif %}
+{% endblock %}

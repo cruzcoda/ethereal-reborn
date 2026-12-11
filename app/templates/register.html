@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block pagetitle %}New Puppeteer Registration{% endblock %}
+{% block content %}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Create an Account</td></tr>
+  <tr><td class="fancy_follow">Registration is free — you will control your own puppets and gallery</td></tr>
+  {% if notice %}
+  <tr><td class="fancy_blank" style="color: #dcebf3">{{ notice }}</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  {% endif %}
+  <form method="post" action="/register">
+   <tr><td class="fancy_blank">
+    Login (handle) <input name="login" required pattern="[a-z0-9_]{3,20}">
+    <span class="muted">3–20 characters: letters, numbers, underscore</span><br><br>
+    Display name <input name="name" required><br><br>
+    Email (optional) <input name="email" type="email"><br><br>
+    Password <input name="password" type="password" required>
+   </td></tr>
+   {% if error %}<tr><td class="fancy_blank error">{{ error }}</td></tr>{% endif %}
+   <tr><td class="fancy_div"></td></tr>
+   <tr><td class="fancy_blank" align="center"><button>Create account</button></td></tr>
+  </form>
+ </table>
+</div>
+{% endblock %}

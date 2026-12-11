@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ realm["name"] }} — private room{% endblock %}
+{% block pagetitle %}Private Realm{% endblock %}
+{% block content %}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">{{ realm["name"] }} — Private Realm</td></tr>
+  <tr><td class="fancy_follow">This room requires a password from its owner</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <form method="post" action="/realm/{{ realm['name'] }}/enter">
+   <tr><td class="fancy_blank">
+    Room password <input name="password" type="password" required autofocus>
+   </td></tr>
+   {% if error %}<tr><td class="fancy_blank error">{{ error }}</td></tr>{% endif %}
+   <tr><td class="fancy_div"></td></tr>
+   <tr><td class="fancy_blank" align="center"><button>Enter room</button></td></tr>
+  </form>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank"><a class="DARK" href="/">&#8592; back to realm selection</a></td></tr>
+ </table>
+</div>
+{% endblock %}

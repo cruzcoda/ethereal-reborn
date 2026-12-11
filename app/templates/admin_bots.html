@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Admin — Bots{% endblock %}
+{% block pagetitle %}Bot Management{% endblock %}
+{% block content %}
+{{ nav }}
+<script>
+const BOT_NAMES = {{ bots | map(attribute="login") | list | tojson }};
+const BOT_DATA = {};
+{% for b in bots %}
+BOT_DATA[{{ b["login"] | tojson }}] = {
+  login: {{ b["login"] | tojson }},
+  puppet: {{ b["puppet"] | tojson }},
+  realm: {{ b["realm"] | tojson }},
+  tagline: {{ (b["tagline"] or "") | tojson }},
+  avatar: {{ (b["avatar"] or "") | tojson }},
+  description: {{ (b["description"] or "") | tojson }},
+  entrances: {{ (b["entrances"] or "") | tojson }},
+  entrances_enabled: {{ 1 if b["entrances_enabled"] is none or b["entrances_enabled"] else 0 }},
+  system_prompt: {{ b["system_prompt"] | tojson }},
+  style: {{ b["style"] | tojson }},
+  trigger_mode: {{ b["trigger_mode"] | tojson }},
+  cooldown: {{ b["cooldown"] }},
+  model: {{ b["model"] | tojson }},
+  max_tokens: {{ b["max_tokens"] or 600 }},
+  temperature: {{ b["temperature"] if b["temperature"] is not none else 0.9 }},
+  enabled: {{ b["enabled"] }},
+  posts: {{ b["posts"] }}
+};
+{% endfor %}
+</script>
+
+<!-- ============ BOT LIST VIEW ============ -->
+<div id="view-list">
+<div class="fancy_holder" style="width: 700px">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Bots</td></tr>
+  <tr><td class="fancy_follow">Select a bot, then choose an action</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank">
+    <select id="botlist" size="8" style="width: 100%">
+      {% for b in bots %}
+      <option value="{{ b['login'] }}">{{ b["puppet"] }} ({{ b["login"] }}) — {{ b["realm"] }}{% if b["enabled"] %} ● active{% endif %}</option>
+      {% endfor %}
+    </select>
+  </td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank" align="center">
+    <button onclick="openCreate()">Create</button>
+    <button onclick="openEdit()" id="btn-edit">Edit</button>
+    <button onclick="toggleSelected()" id="btn-toggle">Toggle</button>
+    <button onclick="askDelete()" id="btn-delete">Delete</button>
+  </td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank" align="center">
+    <a class="MENUB" href="/admin/bots/export" title="Download all bots (config, sheet, images) as JSON">Export</a>
+    <form method="post" action="/admin/bots/import" enctype="multipart/form-data" style="display:inline"
+          onsubmit="if(!this.file.value) return false;">
+      Set password for imported bots <input name="password" type="password" size="12" required>
+      <label class="MENUB" style="cursor:pointer">Import<input name="file" type="file"
+        accept=".json" style="display:none" onchange="this.form.submit()"></label>
+    </form>
+  </td></tr>
+  {% if imported is defined and imported %}
+  <tr><td class="fancy_blank" align="center"><span class="muted">Imported {{ imported }} bot(s) — they start idle; toggle them on from this list.</span></td></tr>
+  {% endif %}
+ </table>
+ <div class="fancy_help">
+  <b>Quick Help</b><br><br>
+  Bots need LM Studio running with its local server started (Developer tab →
+  Start Server, port 1234) and a model loaded. Toggling a bot ON (from the edit
+  screen) posts a random entrance and drops it into its room at the newest
+  post. Bots watch messages directed at them — the Send To selector addresses
+  a post with a hidden marker, and "addressed" bots also react to their name
+  being mentioned. Replies are queued during cooldown and delivered one per
+  cooldown, each addressed back to its sender.
+ </div>
+</div>
+</div>
+
+<!-- ============ CREATE VIEW ============ -->
+<div id="view-create" style="display: none">
+<div class="fancy_holder" style="width: 700px">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">New Bot</td></tr>
+  <tr><td class="fancy_follow">Bot account, character sheet, and watching configuration</td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <form method="post" action="/admin/bot/create">
+   <tr><td class="fancy_sub" colspan="2">Account</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Bot login <input name="login" required pattern="[a-z0-9_]{3,20}">
+     Password <input name="password" type="password" required>
+   </td></tr>
+   <tr><td class="fancy_sub" colspan="2">Character sheet</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Name <input name="puppet" required><br><br>
+     Tagline <input name="tagline" size="50"><br><br>
+     Avatar <input name="avatar" class="mono" size="40" placeholder="login/file.png (from your gallery)"><br><br>
+     Description<br><textarea name="description" rows="4" style="width: 100%"></textarea>
+   </td></tr>
+   <tr><td class="fancy_sub" colspan="2">Behavior</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Entrance posts (one per entry — separate entries with a blank line;
+     one is posted at random each time the bot joins the room).
+     Prefix with <span class="mono">RoomName ::</span> to bind an entry to a
+     specific room; unprefixed entries play in any room.<br>
+     <textarea name="entrances" rows="5" style="width: 100%"
+       placeholder="The door creaks open, and a hooded figure slips inside.&#10;Ethereal :: Well, well. This old place again."></textarea>
+   </td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Room
+     <select name="realm">
+      {% for r in realms %}<option value="{{ r['name'] }}">{{ r["name"] }}</option>{% endfor %}
+     </select><br><br>
+     Guidance prompt (persona, goals, knowledge, rules)<br>
+     <textarea name="system_prompt" rows="5" style="width: 100%"
+       placeholder="You are a mysterious innkeeper. You know local rumors."></textarea><br><br>
+     Post style<br>
+     <textarea name="style" rows="2" style="width: 100%"
+       placeholder="Warm, short sentences, occasional old proverbs."></textarea><br><br>
+     Trigger
+     <select name="trigger_mode">
+      <option value="all">Reply to all new posts</option>
+      <option value="addressed">Only when addressed by name</option>
+     </select>
+     Cooldown (sec) <input name="cooldown" type="number" value="30" size="5" min="5">
+     Max tokens <input name="max_tokens" type="number" value="600" size="6" min="16" max="4096">
+     Temperature <input name="temperature" type="number" step="0.1" value="0.9" size="4" min="0" max="2">
+     LM Studio model <input name="model" class="mono" size="24" placeholder="(blank = loaded model)">
+   </td></tr>
+   <tr><td class="fancy_div" colspan="2"></td></tr>
+   <tr><td class="fancy_blank" colspan="2" align="center">
+     <button>Create bot</button>
+     <button type="button" onclick="showList()">Back to list</button>
+   </td></tr>
+  </form>
+ </table>
+</div>
+</div>
+
+<!-- ============ EDIT VIEW ============ -->
+<div id="view-edit" style="display: none">
+<div class="fancy_holder" style="width: 700px">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title" colspan="2">
+    <span id="edit-title"></span>
+    <span id="edit-status"></span>
+  </td></tr>
+  <tr><td class="fancy_follow" colspan="2">
+    Bot: <select id="edit-switch" onchange="switchBot(this.value)"></select>
+  </td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <form method="post" action="/admin/bot/save" id="edit-form">
+   <input type="hidden" name="login" id="f-login" value="">
+   <tr><td class="fancy_sub" colspan="2">Character sheet</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Name <input name="puppet" id="f-puppet" required><br><br>
+     Tagline <input name="tagline" id="f-tagline" size="50"><br><br>
+     Avatar <input name="avatar" id="f-avatar" class="mono" size="40"><br><br>
+     Description<br><textarea name="description" id="f-description" rows="4" style="width: 100%"></textarea>
+   </td></tr>
+   <tr><td class="fancy_sub" colspan="2">Behavior</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     <label><input type="checkbox" name="entrances_enabled" id="f-entenabled" value="1" checked>
+     Post an entrance when joining <span class="muted">(disable for silent reconnects after restarts/updates)</span></label><br>
+     Entrance posts (one per entry — separate entries with a blank line;
+     one is posted at random each time the bot joins the room, when enabled).
+     Prefix with <span class="mono">RoomName ::</span> to bind an entry to a
+     specific room; unprefixed entries play in any room.<br>
+     <textarea name="entrances" id="f-entrances" rows="5" style="width: 100%"></textarea>
+   </td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Room
+     <select name="realm" id="f-realm">
+      {% for r in realms %}<option value="{{ r['name'] }}">{{ r["name"] }}</option>{% endfor %}
+     </select><br><br>
+     Guidance prompt (persona, goals, knowledge, rules)<br>
+     <textarea name="system_prompt" id="f-prompt" rows="6" style="width: 100%"></textarea><br><br>
+     Post style<br>
+     <textarea name="style" id="f-style" rows="2" style="width: 100%"></textarea><br><br>
+     Trigger
+     <select name="trigger_mode" id="f-trigger">
+      <option value="all">Reply to all new posts</option>
+      <option value="addressed">Only when addressed by name</option>
+     </select>
+     Cooldown (sec) <input name="cooldown" type="number" id="f-cooldown" size="5" min="5">
+     Max tokens <input name="max_tokens" type="number" id="f-maxtokens" size="6" min="16" max="4096">
+     Temperature <input name="temperature" type="number" step="0.1" id="f-temperature" size="4" min="0" max="2">
+     LM Studio model <input name="model" id="f-model" class="mono" size="24">
+   </td></tr>
+   <tr><td class="fancy_div" colspan="2"></td></tr>
+   <tr><td class="fancy_blank" colspan="2" align="center">
+     <button>Save bot</button>
+     <button type="button" onclick="showList()">Back to list</button>
+   </td></tr>
+  </form>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <tr><td class="fancy_blank" colspan="2" align="center">
+   <form method="post" action="/admin/bot/toggle" id="tform" style="display:inline">
+    <input type="hidden" name="login" id="f-toggle" value="">
+    <button id="toggle-btn">Toggle</button>
+   </form>
+  </td></tr>
+ </table>
+</div>
+</div>
+
+<!-- delete confirmation modal -->
+<div id="delete-overlay" class="preview-overlay" hidden>
+  <div class="preview-box" style="width: 22rem;">
+    <div class="preview-bar"><b>Delete bot</b></div>
+    <div style="padding: 1rem;">
+      Delete bot <b id="delete-name"></b> and its account?<br><br>This cannot be undone.
+      <div style="text-align:center; margin-top: 1rem;">
+        <button id="delete-yes">Yes, delete</button>
+        <button type="button" onclick="closeDelete()">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const list = document.getElementById("botlist");
+const editSwitch = document.getElementById("edit-switch");
+
+function refreshButtons(){
+  const login = list.value;
+  const has = !!login;
+  document.getElementById("btn-edit").disabled = !has;
+  document.getElementById("btn-delete").disabled = !has;
+  document.getElementById("btn-toggle").disabled = !has;
+  if (has){
+    const on = BOT_DATA[login] && BOT_DATA[login].enabled;
+    document.getElementById("btn-toggle").textContent =
+      on ? "Toggle OFF (leave room)" : "Toggle ON (join room)";
+  }
+}
+function toggleSelected(){
+  const login = list.value;
+  if (!login) return;
+  const f = document.createElement("form");
+  f.method = "POST"; f.action = "/admin/bot/toggle";
+  f.innerHTML = '<input type="hidden" name="login" value="' + login + '">';
+  document.body.appendChild(f);
+  f.submit();
+}
+list.addEventListener("change", refreshButtons);
+refreshButtons();
+
+function showList(){
+  document.getElementById("view-edit").style.display = "none";
+  document.getElementById("view-create").style.display = "none";
+  document.getElementById("view-list").style.display = "";
+}
+
+function fillForm(login){
+  const d = BOT_DATA[login];
+  document.getElementById("f-login").value = login;
+  document.getElementById("f-puppet").value = d.puppet;
+  document.getElementById("f-tagline").value = d.tagline;
+  document.getElementById("f-avatar").value = d.avatar;
+  document.getElementById("f-description").value = d.description;
+  document.getElementById("f-entrances").value = d.entrances;
+  document.getElementById("f-entenabled").checked = !!d.entrances_enabled;
+  document.getElementById("f-realm").value = d.realm;
+  document.getElementById("f-prompt").value = d.system_prompt;
+  document.getElementById("f-style").value = d.style;
+  document.getElementById("f-trigger").value = d.trigger_mode;
+  document.getElementById("f-cooldown").value = d.cooldown;
+  document.getElementById("f-model").value = d.model;
+  document.getElementById("f-maxtokens").value = d.max_tokens;
+  document.getElementById("f-temperature").value = d.temperature;
+  document.getElementById("edit-title").innerHTML = "<b>" + d.puppet + "</b> <span class='muted'>(" + login + ")</span>";
+  document.getElementById("edit-status").innerHTML = d.enabled
+    ? " <span style='color:#7ee787'>● ACTIVE</span>" : " <span class='muted'>● idle</span>";
+  const tb = document.getElementById("toggle-btn");
+  tb.textContent = d.enabled ? "Toggle OFF (leave room)" : "Toggle ON (join room)";
+  document.getElementById("f-toggle").value = login;
+}
+
+function buildSwitch(current){
+  editSwitch.innerHTML = "";
+  BOT_NAMES.forEach(n => {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = BOT_DATA[n].puppet + " (" + n + ")";
+    editSwitch.appendChild(o);
+  });
+  editSwitch.value = current;
+}
+
+function switchBot(login){ if (BOT_DATA[login]) fillForm(login); }
+
+function openCreate(){
+  document.getElementById("view-list").style.display = "none";
+  document.getElementById("view-create").style.display = "";
+}
+
+function openEdit(){
+  const login = list.value;
+  if (!login) return;
+  fillForm(login);
+  buildSwitch(login);
+  document.getElementById("view-list").style.display = "none";
+  document.getElementById("view-edit").style.display = "";
+}
+
+function askDelete(){
+  const login = list.value;
+  if (!login) return;
+  document.getElementById("delete-name").textContent = login;
+  document.getElementById("delete-yes").onclick = () => {
+    const f = document.createElement("form");
+    f.method = "POST"; f.action = "/admin/bot/delete";
+    f.innerHTML = '<input type="hidden" name="login" value="' + login + '">';
+    document.body.appendChild(f);
+    f.submit();
+  };
+  document.getElementById("delete-overlay").hidden = false;
+}
+function closeDelete(){ document.getElementById("delete-overlay").hidden = true; }
+document.getElementById("delete-overlay").addEventListener("click", (e) => {
+  if (e.target.id === "delete-overlay") closeDelete();
+});
+</script>
+{% endblock %}

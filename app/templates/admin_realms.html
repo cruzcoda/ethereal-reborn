@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% block title %}Admin — Realms{% endblock %}
+{% block pagetitle %}Realm Management{% endblock %}
+{% block content %}
+{{ nav }}
+<script>
+const DEFAULTS = {{ defaults | tojson }};
+const REALM_NAMES = {{ realms | map(attribute="name") | list | tojson }};
+const REALM_DATA = {};
+{% for r in realms %}
+REALM_DATA[{{ r["name"] | tojson }}] = {
+  name: {{ r["name"] | tojson }},
+  description: {{ r["description"] | tojson }},
+  genre: {{ r["genre"] | tojson }},
+  rating: {{ r["rating"] | tojson }},
+  password: {{ (r["password"] or "") | tojson }},
+  banner: {{ r["banner"] | tojson }},
+  header_image: {{ r["header_image"] | tojson }},
+  font_colors: {{ r["font_colors"] | tojson }},
+  font_faces: {{ r["font_faces"] | tojson }},
+  font_sizes: {{ r["font_sizes"] | tojson }},
+  splash_html: {{ r["splash_html"] | tojson }},
+  splitter_html: {{ r["splitter_html"] | tojson }},
+  post_template: {{ r["post_template"] | tojson }},
+  owner: {{ (r["owner"] or "") | tojson }},
+  css: {{ r["css"] | tojson }},
+  chat_css: {{ r["chat_css"] | tojson }},
+  chat_html: {{ r["chat_html"] | tojson }}
+};
+{% endfor %}
+const EDIT_TARGET = {{ edit | tojson }};
+{% if error %}alert("Could not create realm: the name already exists.");{% endif %}
+</script>
+
+<!-- ============ REALM LIST VIEW ============ -->
+<div id="view-list">
+<div class="fancy_holder" style="width: 700px">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Realms</td></tr>
+  <tr><td class="fancy_follow">Select a realm, then choose an action</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank">
+    <select id="realmlist" size="8" style="width: 100%">
+      {% for r in realms %}
+      <option value="{{ r['name'] }}">{{ r["name"] }}{% if r["password"] %} 🔒{% endif %} — {{ r["genre"] }}</option>
+      {% endfor %}
+    </select>
+  </td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank" align="center">
+    <button onclick="openCreate()">Create New</button>
+    <button onclick="openEdit()" id="btn-edit">Edit Selected</button>
+    <button onclick="askDelete()" id="btn-delete">Delete Selected</button>
+  </td></tr>
+ </table>
+ <div class="fancy_help">
+  <b>Quick Help</b><br><br>
+  Create New asks only for a name and optional password — everything else can be
+  tuned afterwards in the full editor. Deleting a realm removes its posts too.
+ </div>
+</div>
+</div>
+
+<!-- ============ CREATE VIEW (minimal) ============ -->
+<div id="view-create" style="display: none">
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Create New Realm</td></tr>
+  <tr><td class="fancy_follow">Only the essentials — the full editor opens after creation</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <form method="post" action="/admin/realm/create">
+   <tr><td class="fancy_blank">
+     Realm name <input name="name" required><br><br>
+     Realm password <input name="password" type="password">
+     <span class="muted">(leave blank for a public room)</span>
+   </td></tr>
+   <tr><td class="fancy_div"></td></tr>
+   <tr><td class="fancy_blank" align="center">
+     <button>Confirm — create realm</button>
+     <button type="button" onclick="showList()">Cancel</button>
+   </td></tr>
+  </form>
+ </table>
+</div>
+</div>
+
+<!-- ============ EDIT VIEW (full suite) ============ -->
+<div id="view-edit" style="display: none">
+<div class="fancy_holder" style="width: 700px">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title" colspan="2">Edit Realm</td></tr>
+  <tr><td class="fancy_follow" colspan="2">
+    Realm: <select id="edit-switch" onchange="switchRealm(this.value)"></select>
+  </td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <form method="post" action="/admin/realm/save" id="edit-form">
+   <input type="hidden" name="original" id="f-original" value="">
+   <tr><td class="fancy_sub" colspan="2">General</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Name <input name="name" id="f-name" required><br><br>
+     Description<br><textarea name="description" id="f-description" rows="2" style="width: 100%"></textarea><br><br>
+     Genre <input name="genre" id="f-genre">
+     Rating <input name="rating" id="f-rating" size="5">
+     Password <input name="password" id="f-password" type="password">
+     <span class="muted">(blank = public)</span><br><br>
+     Owner (login) <input name="owner" id="f-owner" class="mono" size="25"><br><br>
+     Banner text <input name="banner" id="f-banner" size="50"><br><br>
+     Header image <input name="header_image" id="f-header" class="mono" size="40">
+   </td></tr>
+   <tr><td class="fancy_sub" colspan="2">Font lists (Name=value, comma separated)</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Colors <input name="font_colors" id="f-colors" class="mono" style="width: 100%"><br><br>
+     Fonts <input name="font_faces" id="f-faces" class="mono" style="width: 100%"><br><br>
+     Sizes <input name="font_sizes" id="f-sizes" class="mono" style="width: 100%">
+   </td></tr>
+   <tr><td class="fancy_sub" colspan="2">Landing page (splash)</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Splash template <span class="muted">(macros: <span class="mono">{{ "{{ROOM_NAME}}" }}</span>
+     <span class="mono">{{ "{{GENRE}}" }}</span> <span class="mono">{{ "{{RATING}}" }}</span>
+     <span class="mono">{{ "{{ROOM_DESCRIPTION}}" }}</span> <span class="mono">{{ "{{CHATTERS_LIST}}" }}</span>
+     <span class="mono">{{ "{{CHOSEN_PUPPET}}" }}</span> <span class="mono">{{ "{{ENTER_BUTTON}}" }}</span>
+     <span class="mono">{{ "{{LEAVE_BUTTON}}" }}</span> — clear the box to restore the default)</span><br>
+     <textarea name="splash_html" id="f-splash" rows="12" class="mono" style="width: 100%"></textarea>
+   </td></tr>
+   <tr><td class="fancy_sub" colspan="2">Appearance</td></tr>
+   <tr><td class="fancy_blank" colspan="2">
+     Post pane CSS (thread)<br><textarea name="css" id="c-css" rows="5" class="mono" style="width: 100%">{{ defaults["css"] }}</textarea><br><br>
+     Post layout template <span class="muted">(macros: <span class="mono">{{ "{{NAME}}" }}</span>
+     <span class="mono">{{ "{{TAGLINE}}" }}</span> <span class="mono">{{ "{{DATETIME}}" }}</span>
+     <span class="mono">{{ "{{DESCRIPTION}}" }}</span> <span class="mono">{{ "{{POST}}" }}</span>
+     <span class="mono">{{ "{{STYLE}}" }}</span> <span class="mono">{{ "{{IMAGE}}" }}</span>
+     <span class="mono">{{ "{{POSTCLASS}}" }}</span> — clear the box to restore the default;
+     the box arrives pre-filled with the site default so you can copy it)</span><br>
+     <textarea name="post_template" id="c-posttpl" rows="10" class="mono" style="width: 100%">{{ defaults["post"] }}</textarea><br><br>
+     Post Divider (rendered above each post in the room's thread)<br>
+     <textarea name="splitter_html" id="c-splitter" rows="3" class="mono" style="width: 100%"></textarea><br><br>
+     Chat box CSS<br><textarea name="chat_css" id="c-chatcss" rows="5" class="mono" style="width: 100%">{{ defaults["chat_css"] }}</textarea><br><br>
+     Chat box HTML template <span class="muted">(macros for every control:
+     <span class="mono">{{ "{{PUPPET_SELECT}}" }}</span> <span class="mono">{{ "{{IMAGE_SELECT}}" }}</span>
+     <span class="mono">{{ "{{COLOR_SELECT}}" }}</span> <span class="mono">{{ "{{FACE_SELECT}}" }}</span>
+     <span class="mono">{{ "{{SIZE_SELECT}}" }}</span> <span class="mono">{{ "{{SENDTO_SELECT}}" }}</span>
+     <span class="mono">{{ "{{MESSAGE_BOX}}" }}</span> <span class="mono">{{ "{{POST_BUTTON}}" }}</span>
+     <span class="mono">{{ "{{REFRESH_BUTTON}}" }}</span> <span class="mono">{{ "{{CHARACTERS_BUTTON}}" }}</span>
+     <span class="mono">{{ "{{SITE_BUTTON}}" }}</span> <span class="mono">{{ "{{ACCOUNT_BUTTON}}" }}</span>
+     — plus <span class="mono">{{ "{{CHAT_FORM}}" }}</span> (whole default form) and
+     <span class="mono">{{ "{{PUPPET_LIST}}" }}</span>. Clear the box to restore the default.)</span><br>
+     <textarea name="chat_html" id="f-chathtml" rows="12" class="mono" style="width: 100%"></textarea>
+   </td></tr>
+   <tr><td class="fancy_div" colspan="2"></td></tr>
+   <tr><td class="fancy_blank" colspan="2" align="center">
+     <button type="button" onclick="previewChat(this)">Preview chat pane</button>
+     <button>Save realm</button>
+     <button type="button" onclick="showList()">Back to list</button>
+   </td></tr>
+  </form>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <tr><td class="fancy_blank" colspan="2" align="center">
+    <form method="get" action="/admin/realm/export" id="xform" style="display:inline">
+      <input type="hidden" name="name" id="f-export" value=""><button>Export room HTML</button>
+    </form>
+    <form method="post" action="/admin/realm/clear" id="cform" style="display:inline"
+          onsubmit="return confirm('Clear all posts in this realm?')">
+      <input type="hidden" name="name" id="f-clear" value=""><button>Clear posts</button>
+    </form>
+  </td></tr>
+ </table>
+</div>
+</div>
+
+<!-- delete confirmation modal -->
+<div id="delete-overlay" class="preview-overlay" hidden>
+  <div class="preview-box" style="width: 22rem;">
+    <div class="preview-bar"><b>Delete realm</b></div>
+    <div style="padding: 1rem;">
+      Delete <b id="delete-name"></b> and all of its posts?<br><br>This cannot be undone.
+      <div style="text-align:center; margin-top: 1rem;">
+        <button id="delete-yes">Yes, delete</button>
+        <button type="button" onclick="closeDelete()">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="preview-overlay" class="preview-overlay" hidden>
+  <div class="preview-box">
+    <div class="preview-bar"><b>Chat pane preview</b>
+      <span class="muted">sample form shown</span>
+      <button type="button" onclick="closePreview()">Close</button></div>
+    <div class="preview-stage" id="preview-stage"></div>
+  </div>
+</div>
+
+<script>
+const list = document.getElementById("realmlist");
+const editSwitch = document.getElementById("edit-switch");
+
+function refreshButtons(){
+  const has = !!list.value;
+  document.getElementById("btn-edit").disabled = !has;
+  document.getElementById("btn-delete").disabled = !has;
+}
+list.addEventListener("change", refreshButtons);
+refreshButtons();
+
+function showList(){
+  document.getElementById("view-edit").style.display = "none";
+  document.getElementById("view-create").style.display = "none";
+  document.getElementById("view-list").style.display = "";
+}
+
+function fillForm(name){
+  const d = REALM_DATA[name];
+  document.getElementById("f-original").value = name;
+  const map = { name:"f-name", description:"f-description", genre:"f-genre", rating:"f-rating",
+    password:"f-password", banner:"f-banner", header_image:"f-header", font_colors:"f-colors",
+    font_faces:"f-faces", font_sizes:"f-sizes", splash_html:"f-splash", splitter_html:"c-splitter",
+    post_template:"c-posttpl",
+    owner:"f-owner", css:"c-css", chat_css:"c-chatcss", chat_html:"f-chathtml" };
+  // defaults are keyed by template name, not column name
+  const defaultKey = { post_template:"post", chat_html:"chatbox",
+                       splitter_html:"divider", splash_html:"splash" };
+  for (const [k, fid] of Object.entries(map)){
+    const def = DEFAULTS[defaultKey[k] || k];
+    document.getElementById(fid).value = d[k] || (def ?? "");
+  }
+}
+
+function buildSwitch(current){
+  editSwitch.innerHTML = "";
+  REALM_NAMES.forEach(n => {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = n;
+    editSwitch.appendChild(o);
+  });
+  editSwitch.value = current;
+}
+
+function switchRealm(name){ if (REALM_DATA[name]) fillForm(name); }
+
+function openCreate(){
+  document.getElementById("view-list").style.display = "none";
+  document.getElementById("view-create").style.display = "";
+}
+
+function openEdit(){
+  const name = list.value;
+  if (!name) return;
+  fillForm(name);
+  buildSwitch(name);
+  document.getElementById("f-export").value = name;
+  document.getElementById("f-clear").value = name;
+  document.getElementById("view-list").style.display = "none";
+  document.getElementById("view-edit").style.display = "";
+}
+
+// delete confirmation
+function askDelete(){
+  const name = list.value;
+  if (!name) return;
+  document.getElementById("delete-name").textContent = name;
+  document.getElementById("delete-yes").onclick = () => {
+    const f = document.createElement("form");
+    f.method = "POST"; f.action = "/admin/realm/delete";
+    f.innerHTML = '<input type="hidden" name="name" value="' + name.replace(/"/g, "&quot;") + '">';
+    document.body.appendChild(f);
+    f.submit();
+  };
+  document.getElementById("delete-overlay").hidden = false;
+}
+function closeDelete(){ document.getElementById("delete-overlay").hidden = true; }
+document.getElementById("delete-overlay").addEventListener("click", (e) => {
+  if (e.target.id === "delete-overlay") closeDelete();
+});
+
+// chat pane preview
+const L = String.fromCharCode(123,123), R = String.fromCharCode(125,125);
+function previewChat(btn){
+  const html = document.getElementById("f-chathtml").value;
+  const css = document.getElementById("f-chatcss").value;
+  const stage = document.getElementById("preview-stage");
+  const samples = {
+    "PUPPET_SELECT": '<select><option>\u2014 no puppet \u2014</option><option>Sample Puppet</option></select>',
+    "IMAGE_SELECT": '<select><option>* default.jpg</option><option>other.jpg</option></select>',
+    "COLOR_SELECT": '<select><option>Default</option><option>Red</option></select>',
+    "FACE_SELECT": '<select><option>Georgia</option></select>',
+    "SIZE_SELECT": '<select><option>Normal</option></select>',
+    "SENDTO_SELECT": '<select><option>Send to: everyone</option></select>',
+    "MESSAGE_BOX": '<textarea rows="3" placeholder="Say something\u2026"></textarea>',
+    "POST_BUTTON": '<button type="button">Post</button>',
+    "REFRESH_BUTTON": '<button type="button">Refresh</button>',
+    "CHARACTERS_BUTTON": '<button type="button">Characters</button>',
+    "SITE_BUTTON": '<button type="button">Site</button>',
+    "ACCOUNT_BUTTON": '<button type="button">Account</button>',
+  };
+  let body = html || DEFAULTS.chatbox;
+  for (const [k, v] of Object.entries(samples))
+    body = body.split(L + k + R).join(v);
+  body = body.split(L + "CHAT_FORM" + R).join(
+    '<form class="say">' + Object.entries(samples).slice(0, 8)
+      .map(([k, v]) => v).join("") + '</form>')
+    .split(L + "PUPPET_LIST" + R).join("<option>Sample</option>");
+  stage.innerHTML = "";
+  if (css){ const st = document.createElement("style"); st.textContent = css; stage.appendChild(st); }
+  const w = document.createElement("div"); w.innerHTML = body; stage.appendChild(w);
+  document.getElementById("preview-overlay").hidden = false;
+}
+function closePreview(){ document.getElementById("preview-overlay").hidden = true; }
+document.getElementById("preview-overlay").addEventListener("click", (e) => {
+  if (e.target.id === "preview-overlay") closePreview();
+});
+
+// deep-link: ?edit=Name opens the editor directly (e.g. right after creation)
+if (EDIT_TARGET && REALM_DATA[EDIT_TARGET]){
+  list.value = EDIT_TARGET;
+  openEdit();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin — Users{% endblock %}
+{% block pagetitle %}User Administration{% endblock %}
+{% block content %}
+{{ nav }}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Select a User</td></tr>
+  <tr><td class="fancy_follow">Their statistics appear below</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <tr><td class="fancy_blank">
+    <select id="userpick" style="width: 100%" onchange="if(this.value) location='/admin/users?login='+encodeURIComponent(this.value)">
+      <option value="">— choose a user —</option>
+      {% for u in all_users %}
+      <option value="{{ u['login'] }}" {% if selected == u['login'] %}selected{% endif %}>
+        {{ u["login"] }} ({{ u["name"] }}{% if u["privs"] != "user" %} · {{ u["privs"] }}{% endif %})
+      </option>
+      {% endfor %}
+    </select>
+  </td></tr>
+ </table>
+</div>
+
+{% if sel %}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title" colspan="2">{{ sel["name"] }} <span class="muted">({{ sel["login"] }})</span></td></tr>
+  <tr><td class="fancy_follow" colspan="2">Account statistics</td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <tr><td class="fancy_sub" colspan="2">Basics</td></tr>
+  <tr><td class="fancy_blank" colspan="2">
+    Joined {{ sel["created"] }} · Email {{ sel["email"] or "—" }} · Privileges {{ sel["privs"] }}
+  </td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <tr><td class="fancy_sub" colspan="2">Site role</td></tr>
+  <tr><td class="fancy_blank" colspan="2">
+    {% if sel["login"] == user["login"] %}
+      <span class="muted">{{ sel["privs"] }} — you cannot change your own role.</span>
+    {% else %}
+    <form method="post" action="/admin/user/privs" class="row" style="align-items:center">
+      <input type="hidden" name="login" value="{{ sel['login'] }}">
+      <select name="privs">
+        {% for p in ["pending","user","mod","admin"] %}
+        <option value="{{ p }}" {% if sel["privs"]==p %}selected{% endif %}>{{ p }}{% if p=="pending" %} (disabled){% endif %}</option>
+        {% endfor %}
+      </select>
+      <button>Apply role</button>
+    </form>
+    {% endif %}
+  </td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <tr><td class="fancy_sub" colspan="2">Activity</td></tr>
+  <tr><td class="fancy_blank" colspan="2">
+    <b>{{ stats["puppets"] }}</b> characters ·
+    <b>{{ stats["posts"] }}</b> posts made ·
+    <b>{{ stats["images"] }}</b> images uploaded
+  </td></tr>
+  <tr><td class="fancy_div" colspan="2"></td></tr>
+  <tr><td class="fancy_sub" colspan="2">Rooms owned</td></tr>
+  <tr><td class="fancy_blank" colspan="2">
+    {% for r in stats["realms"] %}
+      <a class="DARK" href="/admin/realms?edit={{ r['name'] }}">{{ r["name"] }}</a>{% if not loop.last %}, {% endif %}
+    {% else %}
+      <span class="muted">None — rooms are owned by whoever is set in the realm editor's Owner field.</span>
+    {% endfor %}
+  </td></tr>
+ </table>
+</div>
+{% endif %}
+{% endblock %}

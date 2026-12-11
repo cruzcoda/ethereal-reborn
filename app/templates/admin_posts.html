@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin — Posts{% endblock %}
+{% block pagetitle %}Post Statistics{% endblock %}
+{% block content %}
+{{ nav }}
+<div class="fancy_holder" style="width: 700px">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title" colspan="5">Posts per Realm</td></tr>
+  <tr><td class="fancy_follow" colspan="5">Activity over the last day and week, with hourly averages over the last 24 hours</td></tr>
+  <tr>
+   <td class="fancy_sub">Realm</td><td class="fancy_sub">Last 24h</td>
+   <td class="fancy_sub">Last 7d</td><td class="fancy_sub">Posts/hour</td>
+   <td class="fancy_sub">Avg users/hour</td>
+  </tr>
+  {% for name, r in rows.items() %}
+  <tr>
+   <td class="fancy_blank"><a class="DARK" href="/realm/{{ name }}">{{ name }}</a></td>
+   <td class="fancy_blank">{{ r["d1"] }}</td>
+   <td class="fancy_blank">{{ r["d7"] }}</td>
+   <td class="fancy_blank">{{ "%.1f" | format(r["d1"] / 24) }}</td>
+   <td class="fancy_blank">{{ "%.1f" | format(r["users24"] / 24) }}</td>
+  </tr>
+  {% else %}
+  <tr><td class="fancy_blank" colspan="5">No realms yet.</td></tr>
+  {% endfor %}
+ </table>
+ <div class="fancy_help">
+  <b>Quick Help</b><br><br>
+  "Avg users/hour" counts the distinct puppeteers who posted in the realm during
+  the last 24 hours, averaged per hour — a useful proxy for room activity.
+ </div>
+</div>
+{% endblock %}

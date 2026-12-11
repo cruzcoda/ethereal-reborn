@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My Gallery{% endblock %}
+{% block pagetitle %}Image Gallery{% endblock %}
+{% block content %}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">Upload Image</td></tr>
+  <tr><td class="fancy_follow">Images here can be used for puppet avatars and room headers</td></tr>
+  <tr><td class="fancy_div"></td></tr>
+  <form method="post" action="/gallery/upload" enctype="multipart/form-data">
+   <tr><td class="fancy_blank">
+     Caption <input name="caption" size="50"><br><br>
+     Image <input name="file" type="file" accept=".gif,.png,.webp,.jpg,.jpeg" required>
+     <span class="muted">(gif / png / webp / jpg)</span>
+   </td></tr>
+   <tr><td class="fancy_div"></td></tr>
+   <tr><td class="fancy_blank" align="center"><button>Upload</button></td></tr>
+  </form>
+ </table>
+</div>
+
+{% for img in images %}
+<div class="fancy_holder" style="width: 320px; display: inline-block; vertical-align: top; margin: 5px;">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_title">{{ img["caption"] or "Untitled" }}</td></tr>
+  <tr><td class="fancy_blank" align="center">
+    <img class="thumb" src="/media/{{ img['filename'] }}" alt="{{ img['caption'] }}"><br>
+    <span class="mono muted">{{ img["filename"] }}</span><br>
+    <span class="row" style="justify-content:center; margin: 4px 0;">
+      <button type="button" class="copybtn" data-copy="{{ img['filename'] }}"
+              title="Copy the storage path for character sheets (avatar field)">Avatar</button>
+      <button type="button" class="copybtn" data-copy="/media/{{ img['filename'] }}"
+              title="Copy the site URL for room HTML/CSS">Media</button>
+    </span>
+  </td></tr>
+  <tr><td class="fancy_blank" align="center">
+   <span class="row" style="justify-content:center">
+    <form method="post" action="/gallery/rename" style="display:inline"
+          onsubmit="this.newname.value = prompt('New file name (keep the extension):', '{{ img["filename"].split("/")[1] }}'); return !!this.newname.value;">
+      <input type="hidden" name="id" value="{{ img['id'] }}">
+      <input type="hidden" name="newname">
+      <button>Rename</button>
+    </form>
+    <form method="post" action="/gallery/delete" style="display:inline"
+          onsubmit="return confirm('Delete this image? References to it will break.')">
+      <input type="hidden" name="id" value="{{ img['id'] }}">
+      <button class="danger">Delete</button>
+    </form>
+   </span>
+  </td></tr>
+ </table>
+</div>
+{% else %}
+<div class="fancy_holder">
+ <table class="fancy" cellspacing="0">
+  <tr><td class="fancy_blank">No images uploaded yet.</td></tr>
+ </table>
+</div>
+{% endfor %}
+<script>
+document.querySelectorAll(".copybtn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const path = btn.dataset.copy;
+    const label = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(path);
+      btn.textContent = "Copied!";
+    } catch (e) {
+      // clipboard API unavailable (e.g. plain HTTP on some browsers): fallback
+      const input = document.createElement("input");
+      input.value = path;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+      btn.textContent = "Copied!";
+    }
+    setTimeout(() => { btn.textContent = label; }, 1500);
+  });
+});
+</script>
+{% endblock %}

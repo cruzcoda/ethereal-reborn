@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ realm["name"] }} — thread</title>
+  {% if realm["css"] %}<style>{{ realm["css"] }}</style>{% endif %}
+  <style>
+    /* Default room template — dark blue palette, Verdana.
+       Posts are server-rendered; these classes style them and remain
+       available for room owners to override via room CSS. */
+    html, body { margin: 0; height: 100%; background: #0b141b; color: #c6d6df;
+                 font-family: Verdana, Times, Serif; font-size: 10pt; }
+    .thread-wrap { display: flex; height: 100vh; }
+    .room-head { padding: 5px 8px; background: #101d26; border-bottom: 1px solid #22394a; }
+    .room-head h1 { margin: 0; font-size: 12px; color: #eef5f9; font-family: Verdana; }
+    .banner { background: #22394a; color: #eef5f9; padding: 4px 8px; margin-top: 4px;
+              font-style: italic; border: 1px solid #3d6478; }
+    .posts { flex: 1; overflow-y: auto; padding: 6px 8px; }
+    .post { min-height: 100px; width: 98%; text-align: left; padding: 4px 6px;
+            border: none; margin-bottom: 3px;
+            background: transparent; color: #c6d6df;
+            display: flex; align-items: stretch; gap: 8px; }
+    .post.hlt { background: transparent; }
+    .post .stamp { color: #3d6478; font-size: 9px; margin-right: .4rem; font-family: Verdana; }
+    .post .who { color: #eef5f9; font-weight: bold; }
+    .post-imgcol { flex: 0 0 auto; max-width: 360px; display: flex;
+                   align-items: flex-start; justify-content: flex-start;
+                   border-right: none; padding-right: 8px; }
+    .post-imgcol img { display: block; max-width: 360px; width: auto; height: auto; }
+    .post-content { flex: 1; min-width: 0; display: flex; flex-direction: column;
+                    align-items: stretch; text-align: left; }
+    .post-header { font-size: 12px; }
+    .post-sub { margin-top: 2px; }
+    .post-sub .tagline { color: #909090; font-style: italic; }
+    .post-sub .stamp { color: #3d6478; font-size: 9px; margin-left: .5rem; font-family: Verdana; }
+    .post-desc { margin-top: 3px; color: #909090; white-space: pre-wrap; }
+    .post-body { margin-top: 4px; white-space: pre-wrap; }
+    .post.system { background: transparent; color: #d97b7b; font-weight: bold; }
+    .post.emote { color: #dcebf3; font-style: italic; }
+    .post-divider { margin: 6px 0; }
+
+    /* fly-out auto-scroll panel — docked on the LEFT so it never clips the
+       scroll bar. Colors derive from the room CSS (inherit + translucent).
+       The toggle tab is a sibling that slides in lockstep with the panel. */
+    .flyout { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; z-index: 30;
+      background: color-mix(in srgb, currentColor 8%, #0b141b88);
+      border-right: 1px solid; border-color: color-mix(in srgb, currentColor 35%, transparent);
+      padding: 1rem .9rem; transform: translateX(-100%);
+      transition: transform .25s ease; overflow-y: auto; color: inherit; }
+    .flyout.open { transform: translateX(0); }
+    .flyout-tab { position: fixed; left: 0; top: 30px; z-index: 40;
+      writing-mode: vertical-rl; padding: .8rem .25rem;
+      background: color-mix(in srgb, currentColor 25%, #0b141b);
+      border: 1px solid; border-left: 0; border-color: color-mix(in srgb, currentColor 35%, transparent);
+      border-radius: 0 .4rem .4rem 0; color: inherit; cursor: pointer;
+      font-size: .85rem; letter-spacing: .1em;
+      transition: left .25s ease; }
+    .flyout.open + .flyout-tab { left: 226px; }
+    .flyout h3 { margin: 0 0 .8rem; font-size: 1rem; color: inherit; }
+    .flyout label { display: block; margin: .8rem 0 .3rem; font-size: .85rem; opacity: .85; }
+    .spdrow { display: flex; gap: 3px; margin-top: .3rem; }
+    .flyout .spd { flex: 1; width: auto; margin: 0; padding: 3px 0;
+      background: transparent; border: 1px solid;
+      border-color: color-mix(in srgb, currentColor 35%, transparent);
+      color: inherit; font-size: .8rem; cursor: pointer; font-family: Verdana; }
+    .flyout .spd:hover { border-color: currentColor; }
+    .flyout .spd.sel { background: #274F60; color: #eef5f9;
+      border-color: #eef5f9; font-weight: bold; }
+    .flyout button.jmp { width: 100%; margin-top: 1rem; }
+    .scrollpos { position: fixed; right: 1.6rem; bottom: .5rem; z-index: 10;
+      background: rgba(0,0,0,.6); color: #8a8aa8; font-size: .75rem; padding: .15rem .5rem;
+      border-radius: .6rem; display: none; }
+    .stream-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      display: flex; gap: 1rem; align-items: center; justify-content: center;
+      background: #16242f; color: #dcebf3; border-top: 1px solid #3d6478;
+      padding: .5rem; font-family: Verdana; font-size: 11px; }
+    .stream-banner[hidden] { display: none; }
+    .stream-banner button { background: #33566b; color: #eef5f9; border: 1px solid #3d6478;
+                            padding: 2px 12px; cursor: pointer; font-family: Verdana; }
+  </style>
+</head>
+<body>
+  <div class="thread-wrap">
+    <div style="flex:1; display:flex; flex-direction:column; min-width:0;">
+      <div class="room-head">
+        <h1>{{ realm["name"] }}</h1>
+        {% if realm["banner"] %}<div class="banner">{{ realm["banner"] }}</div>{% endif %}
+      </div>
+      <div id="posts" class="posts"></div>
+    </div>
+  </div>
+
+  <div class="flyout" id="flyout">
+    <h3>Auto-scroll</h3>
+    <label>Auto-scroll speed</label>
+    <div class="spdrow">
+      <button type="button" class="spd" data-speed="0">Off</button>
+      <button type="button" class="spd" data-speed="10">1</button>
+      <button type="button" class="spd" data-speed="20">2</button>
+      <button type="button" class="spd" data-speed="40">3</button>
+      <button type="button" class="spd" data-speed="60">4</button>
+      <button type="button" class="spd" data-speed="80">5</button>
+    </div>
+    <button type="button" class="jmp" onclick="jumpBottom()">Jump to latest</button>
+  </div>
+  <button class="flyout-tab" id="flyout-tab" title="Auto-scroll controls">Scroll&nbsp;⚙</button>
+  <div class="scrollpos" id="scrollpos"></div>
+
+  <script>
+    const realm = {{ realm["name"] | tojson }};
+    let lastId = 0;
+    const postsEl = document.getElementById("posts");
+
+    // --- settings persisted per realm in localStorage
+    const cfgKey = "et_scroll_" + realm;
+    const cfg = Object.assign({ on: false, speed: 40 },
+                              JSON.parse(localStorage.getItem(cfgKey) || "{}"));
+    const el = (id) => document.getElementById(id);
+    function saveCfg(){
+      localStorage.setItem(cfgKey, JSON.stringify({ on: cfg.on, speed: cfg.speed }));
+    }
+    // Speed buttons: Off plus 1-5 (10/20/40/60/80 px per second).
+    function refreshSpd(){
+      document.querySelectorAll(".spd").forEach(b => {
+        const v = +b.dataset.speed;
+        const selected = (v === 0 && !cfg.on) || (cfg.on && v === cfg.speed);
+        b.classList.toggle("sel", selected);
+      });
+    }
+    function setSpeed(v){
+      if (v === 0){ cfg.on = false; }
+      else { cfg.on = true; cfg.speed = v; }
+      saveCfg();
+      refreshSpd();
+    }
+    document.querySelectorAll(".spd").forEach(b => {
+      b.onclick = () => setSpeed(+b.dataset.speed);
+    });
+    refreshSpd();
+
+    // fly-out: the tab toggles open AND closed
+    el("flyout-tab").onclick = () => el("flyout").classList.toggle("open");
+
+    // --- rendering: the server formats every post through the realm's
+    // CURRENT saved template — the client just appends the HTML.
+    const seenIds = new Set();
+    function addPost(p){
+      if (seenIds.has(p.id)) return;
+      seenIds.add(p.id);
+      postsEl.insertAdjacentHTML("beforeend", p.html);
+      // buffer cap: once full, disconnect and prompt a reconnect (which
+      // reloads a small recent tail instead of the whole buffer)
+      if (seenIds.size >= BUFFER_MAX_POSTS) endStream("buffer");
+    }
+
+    async function fetchPosts(){
+      const r = await fetch(`/realm/${encodeURIComponent(realm)}/stream?after=${lastId}`);
+      if (!r.ok) return;
+      const data = await r.json();
+      data.posts.forEach(addPost);
+      lastId = data.last;
+      return data.posts.length;
+    }
+
+    // --- auto-scroll engine
+    let atBottom = true;
+    postsEl.addEventListener("scroll", () => {
+      atBottom = postsEl.scrollTop + postsEl.clientHeight >= postsEl.scrollHeight - 4;
+      el("scrollpos").style.display = atBottom ? "none" : "block";
+    });
+
+    let last = performance.now();
+    function tick(now){
+      const dt = (now - last) / 1000; last = now;
+      if (cfg.on && !document.hidden){
+        const max = postsEl.scrollHeight - postsEl.clientHeight;
+        if (max > 0 && postsEl.scrollTop < max){
+          postsEl.scrollTop = Math.min(postsEl.scrollTop + cfg.speed * dt, max);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    function jumpBottom(){ postsEl.scrollTop = postsEl.scrollHeight; }
+
+    // --- stream limits: 30-minute sessions, a post-count buffer cap, and
+    // reconnects that reload a small recent tail instead of the whole buffer.
+    const STREAM_TIMEOUT_MS = 30 * 60 * 1000;   // 30 minutes of streaming
+    const BUFFER_MAX_POSTS = 300;               // client buffer cap (posts)
+    const RECONNECT_TAIL = 5;                   // "last few messages" on reconnect
+    const RECONNECT_WITHIN = 30;                // ...within the past 30 minutes
+    let streamEnded = false;
+    let pollTimer = null;
+    let streamStart = Date.now();
+
+    function endStream(reason){
+      if (streamEnded) return;
+      streamEnded = true;
+      if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+      document.getElementById("stream-banner-text").textContent =
+        reason === "buffer"
+          ? "The stream buffer reached its limit."
+          : "Stream ended after 30 minutes of viewing.";
+      document.getElementById("stream-banner").hidden = false;
+    }
+
+    async function reconnect(){
+      document.getElementById("stream-banner").hidden = true;
+      streamEnded = false;
+      // Buffer-full reconnect: clear the view and reload a small recent tail
+      // (up to 5 posts from the past half hour) plus everything new since.
+      // Otherwise: keep the view, rewind a few posts for overlap context.
+      if (seenIds.size >= BUFFER_MAX_POSTS){
+        postsEl.innerHTML = "";
+        seenIds.clear();
+      } else {
+        lastId = Math.max(0, lastId - RECONNECT_TAIL);
+      }
+      const r = await fetch(`/realm/${encodeURIComponent(realm)}/stream` +
+                            `?after=${lastId}&tail=${RECONNECT_TAIL}&within_minutes=${RECONNECT_WITHIN}`);
+      if (r.ok){
+        const data = await r.json();
+        data.posts.forEach(addPost);
+        lastId = data.last;
+      }
+      jumpBottom();
+      streamStart = Date.now();
+      if (!pollTimer) pollTimer = setInterval(pollCycle, 2500);
+    }
+
+    async function pollCycle(){
+      await fetchPosts();
+      if (Date.now() - streamStart >= STREAM_TIMEOUT_MS) endStream();
+    }
+
+    // parent frameset can ask for an immediate refresh (also resumes a ended stream)
+    window.addEventListener("message", (e) => {
+      if ((e.data || {}).type === "refresh-thread"){
+        if (streamEnded) reconnect(); else fetchPosts();
+      }
+    });
+
+    fetchPosts().then(n => { if (n) jumpBottom(); });
+    pollTimer = setInterval(pollCycle, 2500);
+  </script>
+
+  <div id="stream-banner" class="stream-banner" hidden>
+    <span id="stream-banner-text">Stream ended.</span>
+    <button type="button" onclick="reconnect()">Reconnect</button>
+  </div>
+</body>
+</html>
