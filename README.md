@@ -4,6 +4,8 @@ A modern Python reimagining of Ethereal Realms v4.3.2 — rooms (realms),
 characters (puppets), chat, per-room appearance customization, and a personal
 image gallery — designed for a personal nostalgia server on Windows.
 
+Note: This project was made possible with the help of AI tools. Nearly all code was generated or audited by AI, with oversight by a human (some still argue that point.)
+
 ## Install & Run (one step)
 
 1. Double-click **`run.bat`**.
