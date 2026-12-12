@@ -21,6 +21,13 @@ Living checklist for future work. Completed items are listed for reference.
 
 ## Planned — next up
 
+- [x] **Video support** — WebM/MP4 uploads in the Gallery (50 MB cap),
+  `<video>` rendering in posts/character preview following image rules
+  (360px cap), site-wide toggle (Admin → Site Settings) + per-realm toggle,
+  playback attribute toggles (controls/autoplay/muted/loop) at site and
+  realm level (new realms inherit site defaults), gallery rework (5-per-row
+  grid, uniform cell heights, media scaled to fit, 6 sort buttons)
+
 - [x] **Chat log memory management** — nightly purge, owner-configured
   retention (1 day–10 years, blank = forever), client buffer cap with
   reconnect tail (5 posts within 30 minutes), worker error logging

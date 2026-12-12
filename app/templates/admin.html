@@ -43,6 +43,21 @@
     </td></tr>
     <tr><td class="fancy_div"></td></tr>
     <tr><td class="fancy_blank">
+      <label><input type="checkbox" name="videos_enabled_site" value="1"
+        {% if videos_site %}checked{% endif %}>
+      Allow video uploads and playback site-wide
+      <span class="muted">(WebM/MP4 — realm owners can disable per realm)</span></label>
+    </td></tr>
+    <tr id="site-video-attrs" style="display: {{ 'table-row' if videos_site else 'none' }}"><td class="fancy_blank" style="padding-left: 2em">
+      <b>Default video playback:</b><br>
+      <label><input type="checkbox" name="video_attr_controls" value="1" {% if va_controls %}checked{% endif %}> Show controls</label> &nbsp;
+      <label><input type="checkbox" name="video_attr_autoplay" value="1" {% if va_autoplay %}checked{% endif %}> Autoplay</label> &nbsp;
+      <label><input type="checkbox" name="video_attr_muted" value="1" {% if va_muted %}checked{% endif %}> Muted</label> &nbsp;
+      <label><input type="checkbox" name="video_attr_loop" value="1" {% if va_loop %}checked{% endif %}> Loop</label><br>
+      <span class="muted">Applied to newly created realms; existing realms keep their own settings.</span>
+    </td></tr>
+    <tr><td class="fancy_div"></td></tr>
+    <tr><td class="fancy_blank">
       LM Studio endpoint (for bots) <input name="lmstudio_url" class="mono" size="40"
         value="{{ lmurl }}" placeholder="http://127.0.0.1:1234/v1">
       <span class="muted">— any OpenAI-compatible server on this machine or network</span>
@@ -59,4 +74,11 @@
   </div>
  </div>
 </div>
+<script>
+const svchk = document.querySelector('input[name="videos_enabled_site"]');
+if (svchk) svchk.addEventListener('change', () => {
+  document.getElementById('site-video-attrs').style.display =
+    svchk.checked ? 'table-row' : 'none';
+});
+</script>
 {% endblock %}

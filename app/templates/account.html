@@ -38,7 +38,12 @@
   {% for g in gallery %}
   <tr>
    <td class="fancy_blank">
-     <img class="avatar" src="/media/{{ g['filename'] }}" alt=""> {{ g["filename"] }}
+     {% if g['filename'] | is_video %}
+     <video class="avatar" controls muted preload="metadata" src="/media/{{ g['filename'] }}"></video>
+     {% else %}
+     <img class="avatar" src="/media/{{ g['filename'] }}" alt="">
+     {% endif %}
+     {{ g["filename"] }}
      {% if g["caption"] %}<span class="muted">— {{ g["caption"] }}</span>{% endif %}
    </td>
   </tr>

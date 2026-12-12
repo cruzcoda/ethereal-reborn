@@ -10,8 +10,9 @@
   <form method="post" action="/gallery/upload" enctype="multipart/form-data">
    <tr><td class="fancy_blank">
      Caption <input name="caption" size="50"><br><br>
-     Image <input name="file" type="file" accept=".gif,.png,.webp,.jpg,.jpeg" required>
-     <span class="muted">(gif / png / webp / jpg)</span>
+     Image <input name="file" type="file"
+       accept=".gif,.png,.webp,.jpg,.jpeg{% if videos_site %},.webm,.mp4{% endif %}" required>
+     <span class="muted">{% if videos_site %}(gif / png / webp / jpg / webm / mp4){% else %}(gif / png / webp / jpg){% endif %}</span>
    </td></tr>
    <tr><td class="fancy_div"></td></tr>
    <tr><td class="fancy_blank" align="center"><button>Upload</button></td></tr>
@@ -19,44 +20,59 @@
  </table>
 </div>
 
-{% for img in images %}
-<div class="fancy_holder" style="width: 320px; display: inline-block; vertical-align: top; margin: 5px;">
- <table class="fancy" cellspacing="0">
-  <tr><td class="fancy_title">{{ img["caption"] or "Untitled" }}</td></tr>
-  <tr><td class="fancy_blank" align="center">
-    <img class="thumb" src="/media/{{ img['filename'] }}" alt="{{ img['caption'] }}"><br>
-    <span class="mono muted">{{ img["filename"] }}</span><br>
-    <span class="row" style="justify-content:center; margin: 4px 0;">
-      <button type="button" class="copybtn" data-copy="{{ img['filename'] }}"
-              title="Copy the storage path for character sheets (avatar field)">Avatar</button>
-      <button type="button" class="copybtn" data-copy="/media/{{ img['filename'] }}"
-              title="Copy the site URL for room HTML/CSS">Media</button>
-    </span>
-  </td></tr>
-  <tr><td class="fancy_blank" align="center">
-   <span class="row" style="justify-content:center">
-    <form method="post" action="/gallery/rename" style="display:inline"
-          onsubmit="this.newname.value = prompt('New file name (keep the extension):', '{{ img["filename"].split("/")[1] }}'); return !!this.newname.value;">
-      <input type="hidden" name="id" value="{{ img['id'] }}">
-      <input type="hidden" name="newname">
-      <button>Rename</button>
-    </form>
-    <form method="post" action="/gallery/delete" style="display:inline"
-          onsubmit="return confirm('Delete this image? References to it will break.')">
-      <input type="hidden" name="id" value="{{ img['id'] }}">
-      <button class="danger">Delete</button>
-    </form>
-   </span>
-  </td></tr>
- </table>
-</div>
-{% else %}
 <div class="fancy_holder">
  <table class="fancy" cellspacing="0">
-  <tr><td class="fancy_blank">No images uploaded yet.</td></tr>
+  <tr><td class="fancy_title">My Media</td></tr>
+  <tr><td class="fancy_blank">
+    Sort by:
+    <button type="button" class="gsort" data-key="filename" data-dir="1">File name A→Z</button>
+    <button type="button" class="gsort" data-key="filename" data-dir="-1">File name Z→A</button>
+    <button type="button" class="gsort" data-key="caption" data-dir="1">Caption A→Z</button>
+    <button type="button" class="gsort" data-key="caption" data-dir="-1">Caption Z→A</button>
+    <button type="button" class="gsort" data-key="uploaded" data-dir="1">Oldest first</button>
+    <button type="button" class="gsort" data-key="uploaded" data-dir="-1">Newest first</button>
+  </td></tr>
  </table>
 </div>
+
+<div id="gallery-grid">
+{% for img in images %}
+ <div class="gal-cell" data-filename="{{ img['filename'] | lower }}"
+      data-caption="{{ (img['caption'] or '') | lower }}"
+      data-uploaded="{{ img['uploaded'] }}">
+  <div class="gal-media">
+   {% if img['filename'] | is_video %}
+   <video class="thumb" muted preload="metadata"
+          src="/media/{{ img['filename'] }}"></video>
+   {% else %}
+   <img class="thumb" src="/media/{{ img['filename'] }}" alt="{{ img['caption'] }}">
+   {% endif %}
+  </div>
+  <div class="gal-name mono muted">{{ img["filename"] }}</div>
+  <span class="row" style="justify-content:center; margin: 3px 0;">
+    <button type="button" class="copybtn" data-copy="{{ img['filename'] }}"
+            title="Copy the storage path for character sheets (avatar field)">Avatar</button>
+    <button type="button" class="copybtn" data-copy="/media/{{ img['filename'] }}"
+            title="Copy the site URL for room HTML/CSS">Media</button>
+  </span>
+  <span class="row" style="justify-content:center">
+   <form method="post" action="/gallery/rename" style="display:inline"
+         onsubmit="this.newname.value = prompt('New file name (keep the extension):', '{{ img["filename"].split("/")[1] }}'); return !!this.newname.value;">
+     <input type="hidden" name="id" value="{{ img['id'] }}">
+     <input type="hidden" name="newname">
+     <button>Rename</button>
+   </form>
+   <form method="post" action="/gallery/delete" style="display:inline"
+         onsubmit="return confirm('Delete this image? References to it will break.')">
+     <input type="hidden" name="id" value="{{ img['id'] }}">
+     <button class="danger">Delete</button>
+   </form>
+  </span>
+ </div>
+{% else %}
+ <div class="gal-cell gal-empty">No images uploaded yet.</div>
 {% endfor %}
+</div>
 <script>
 document.querySelectorAll(".copybtn").forEach(btn => {
   btn.addEventListener("click", async () => {
@@ -76,6 +92,21 @@ document.querySelectorAll(".copybtn").forEach(btn => {
       btn.textContent = "Copied!";
     }
     setTimeout(() => { btn.textContent = label; }, 1500);
+  });
+});
+// Gallery sorting: client-side, no page reloads.
+document.querySelectorAll(".gsort").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.key, dir = parseInt(btn.dataset.dir, 10);
+    const grid = document.getElementById("gallery-grid");
+    const cells = [...grid.querySelectorAll(".gal-cell:not(.gal-empty)")];
+    cells.sort((a, b) => {
+      const va = a.dataset[key], vb = b.dataset[key];
+      return va < vb ? -dir : va > vb ? dir : 0;
+    });
+    cells.forEach(c => grid.appendChild(c));
+    document.querySelectorAll(".gsort").forEach(b => b.classList.remove("gsel"));
+    btn.classList.add("gsel");
   });
 });
 </script>

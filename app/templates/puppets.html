@@ -143,6 +143,8 @@ PUPPET_DATA[{{ p["name"] | tojson }}] = {
      padding-right: 8px; }
    #char-preview .post-imgcol img { display: block; max-width: 360px;
      width: auto; height: auto; }
+   #char-preview .post-imgcol video { display: block; max-width: 360px;
+     max-height: 360px; width: auto; height: auto; background: #000; }
    #char-preview .post-content { flex: 1; min-width: 0; display: flex;
      flex-direction: column; align-items: stretch; text-align: left; }
    #char-preview .post-header { font-size: 12px; }
@@ -454,7 +456,12 @@ function renderPreview(){
   let av = previewImages[name]
          || (PUPPET_DATA[currentEditName] || {}).avatar || "";
   if (av && !av.startsWith("/") && !/^(https?:)?\/\//.test(av)) av = "/media/" + av;
-  const avImg = av ? `<div class="post-imgcol"><img src="${pEsc(av)}"></div>` : "";
+  const isVid = av && /\.(webm|mp4)(\?|$)/i.test(av);
+  const avImg = av
+    ? `<div class="post-imgcol">${isVid
+        ? `<video src="${pEsc(av)}" controls muted preload="metadata"></video>`
+        : `<img src="${pEsc(av)}">`}</div>`
+    : "";
   const raw = pEsc(description);
   const has = (m) => raw.includes(m) || raw.includes(m.replace(/</g, "&lt;").replace(/>/g, "&gt;"));
   const full = has("<<Name>>") && has("<<Tagline>>") && has("<<Datetime>>");

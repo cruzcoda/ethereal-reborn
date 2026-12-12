@@ -34,6 +34,16 @@ app.mount("/archives", StaticFiles(directory=db.ARCHIVE_DIR), name="archives")
 from fastapi.templating import Jinja2Templates  # noqa: E402
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 
+VIDEO_EXTS = (".webm", ".mp4")
+IMAGE_EXTS = (".png", ".gif", ".webp", ".jpg", ".jpeg")
+
+
+def _is_video(filename: str) -> bool:
+    """True for WebM/MP4 files (used by templates and the media pipeline)."""
+    return filename.lower().endswith(VIDEO_EXTS)
+
+templates.env.filters["is_video"] = _is_video
+
 
 # ---------------------------------------------------------------- helpers
 def current_user(request: Request):
@@ -676,12 +686,14 @@ def realm_stream(request: Request, name: str, after: int = 0,
     # Server-side formatting: every post is rendered through the realm's
     # CURRENT saved template (default or custom) at read time, so template
     # edits apply to new posts immediately — no reload, no stale copies.
+    videos_ok = (db.get_setting("videos_enabled_site", "1") == "1"
+                 and int(realm["videos_enabled"] or 0) != 0)
     divider = realm["splitter_html"] or ""
     posts = []
     for r in rows:                             # rows are ascending: oldest first
         p = dict(r)
         p["_odd"] = (p["id"] % 2 == 0)          # stable alternating highlight
-        html = _render_post_static(p, realm)
+        html = _render_post_static(p, realm, videos_ok)
         posts.append({"id": p["id"], "html": (divider + html) if divider else html})
     con.close()
     return JSONResponse({"posts": posts, "last": posts[-1]["id"] if posts else after})
@@ -1094,10 +1106,12 @@ def gallery(request: Request):
     images = con.execute("SELECT * FROM gallery WHERE owner=? ORDER BY id DESC",
                          (user["login"],)).fetchall()
     con.close()
-    return render(request, "gallery.html", images=images)
+    return render(request, "gallery.html", images=images,
+                  videos_site=db.get_setting("videos_enabled_site", "1") == "1")
 
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024      # 10 MB per image
+MAX_VIDEO_BYTES = 50 * 1024 * 1024      # 50 MB per video
 
 
 @app.post("/gallery/upload")
@@ -1105,20 +1119,25 @@ async def gallery_upload(request: Request, caption: str = Form(""), file: Upload
     user = require_user(request)
     orig = Path(file.filename).name
     ext = Path(orig).suffix.lower()
-    if ext not in (".png", ".gif", ".webp", ".jpg", ".jpeg"):
-        raise HTTPException(400, "Only gif, png, webp, or jpg images allowed")
+    if ext in VIDEO_EXTS:
+        # Site-level toggle: the admin can disable video uploads completely.
+        if db.get_setting("videos_enabled_site", "1") != "1":
+            raise HTTPException(400, "Video uploads are disabled on this site")
+    elif ext not in IMAGE_EXTS:
+        raise HTTPException(400, "Only gif, png, webp, jpg, mp4, or webp files allowed")
     folder = db.UPLOAD_DIR / user["login"]
     folder.mkdir(exist_ok=True)
     # Keep the source file name (sanitized); on collision, append -1, -2, ...
-    base = re.sub(r"[^A-Za-z0-9_.\- ]", "_", Path(orig).stem).strip()[:60] or "image"
+    base = re.sub(r"[^A-Za-z0-9_.\- ]", "_", Path(orig).stem).strip()[:60] or "media"
     fname = f"{base}{ext}"
     n = 1
     while (folder / fname).exists():
         fname = f"{base}-{n}{ext}"
         n += 1
     content = await file.read()
-    if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(400, "Image is too large (10 MB maximum)")
+    cap = MAX_VIDEO_BYTES if ext in VIDEO_EXTS else MAX_UPLOAD_BYTES
+    if len(content) > cap:
+        raise HTTPException(400, f"File is too large ({cap // (1024 * 1024)} MB maximum)")
     (folder / fname).write_bytes(content)
     con = db.get_db()
     con.execute("INSERT INTO gallery (owner, filename, caption) VALUES (?,?,?)",
@@ -1515,17 +1534,35 @@ def admin(request: Request, user: dict = Depends(require_admin)):
     retention = db.get_setting("log_retention_days", "0")
     approval_on = db.get_setting("registration_approval") == "1"
     lmurl = db.get_setting("lmstudio_url", "")
+    videos_site = db.get_setting("videos_enabled_site", "1") == "1"
+    va = {k: db.get_setting(f"video_attr_{k}", d) == "1"
+          for k, d in (("controls", "1"), ("autoplay", "0"),
+                       ("muted", "1"), ("loop", "0"))}
     return render(request, "admin.html", stats=stats, nav=_admin_nav(),
-                  retention=retention, approval_on=approval_on, lmurl=lmurl)
+                  retention=retention, approval_on=approval_on, lmurl=lmurl,
+                  videos_site=videos_site, **{f"va_{k}": v for k, v in va.items()})
 
 
 @app.post("/admin/settings/save")
 def admin_settings_save(request: Request, log_retention_days: int = Form(0),
                         registration_approval: str = Form(""),
                         lmstudio_url: str = Form(""),
+                        videos_enabled_site: str | None = Form(None),
+                        video_attr_controls: str = Form(""),
+                        video_attr_autoplay: str = Form(""),
+                        video_attr_muted: str = Form(""),
+                        video_attr_loop: str = Form(""),
                         user=Depends(require_admin)):
     db.set_setting("log_retention_days", max(0, min(int(log_retention_days), 3650)))
     db.set_setting("registration_approval", "1" if registration_approval else "0")
+    # Checkbox semantics: present = on, absent or empty = off. A None/empty
+    # default would let FastAPI substitute "1" for empty values, silently
+    # re-enabling the toggle.
+    db.set_setting("videos_enabled_site", "1" if videos_enabled_site == "1" else "0")
+    db.set_setting("video_attr_controls", "1" if video_attr_controls == "1" else "0")
+    db.set_setting("video_attr_autoplay", "1" if video_attr_autoplay == "1" else "0")
+    db.set_setting("video_attr_muted", "1" if video_attr_muted == "1" else "0")
+    db.set_setting("video_attr_loop", "1" if video_attr_loop == "1" else "0")
     url = sanitize(lmstudio_url.strip(), 200)
     db.set_setting("lmstudio_url", url if url.startswith("http") else "")
     return RedirectResponse("/admin", status_code=303)
@@ -1835,15 +1872,21 @@ def admin_realm_create(request: Request, name: str = Form(...), password: str = 
     name = sanitize(name, 40)
     con = db.get_db()
     try:
+        # New realms inherit the site-level video attribute toggles.
+        vattrs = (db.get_setting("video_attr_controls", "1"),
+                  db.get_setting("video_attr_autoplay", "0"),
+                  db.get_setting("video_attr_muted", "1"),
+                  db.get_setting("video_attr_loop", "0"))
         con.execute(
-            "INSERT INTO realm (name, password, font_colors, font_faces, font_sizes) "
-            "VALUES (?,?,?,?,?)",
+            "INSERT INTO realm (name, password, font_colors, font_faces, font_sizes, "
+            "video_controls, video_autoplay, video_muted, video_loop) "
+            "VALUES (?,?,?,?,?,?,?,?,?)",
             (name, password or None,
              "Default=#d8d8ea,Red=#ff6b6b,Gold=#ffd166,Green=#7ee787,Sky=#6fc3c9,Violet=#9d7bd8,Rose=#f39ac0",
              "Georgia=Georgia,serif,Verdana=Verdana,sans-serif,Arial=Arial,sans-serif,"
              "Times New Roman=Times New Roman,serif,Courier New=Courier New,monospace,"
              "Comic Sans MS=Comic Sans MS,cursive",
-             "Small=.85em,Normal=1em,Large=1.2em,Huge=1.5em"))
+             "Small=.85em,Normal=1em,Large=1.2em,Huge=1.5em") + vattrs)
         con.commit()
     except Exception:
         con.close()
@@ -1872,13 +1915,22 @@ def admin_realm_save(request: Request, original: str = Form(""), name: str = For
                      font_faces: str = Form(""), font_sizes: str = Form(""),
                      splash_html: str = Form(""), splitter_html: str = Form(""),
                      post_template: str = Form(""),
+                     videos_enabled: str = Form(""),
+                     video_controls: str = Form(""), video_autoplay: str = Form(""),
+                     video_muted: str = Form(""), video_loop: str = Form(""),
                      owner: str = Form(""), user=Depends(require_admin)):
     con = db.get_db()
+    # Unchecked checkbox = field absent = videos OFF in this realm.
     values = (description[:4000], sanitize(genre, 25), sanitize(rating, 5),
               password or None, css[:40000], chat_css[:40000], chat_html[:40000],
               header_image, banner, font_colors[:2000], font_faces[:2000],
               font_sizes[:500], splash_html[:40000], splitter_html[:40000],
-              post_template[:40000], sanitize(owner, 40))
+              post_template[:40000], sanitize(owner, 40),
+              1 if videos_enabled == "1" else 0,
+              1 if video_controls == "1" else 0,
+              1 if video_autoplay == "1" else 0,
+              1 if video_muted == "1" else 0,
+              1 if video_loop == "1" else 0)
     exists = con.execute("SELECT 1 FROM realm WHERE name=?", (original or name,)).fetchone()
     if original and original != name:
         # Rename: FK cascade is delete-only, so rename with FK checks off and
@@ -1892,21 +1944,25 @@ def admin_realm_save(request: Request, original: str = Form(""), name: str = For
             "UPDATE realm SET description=?, genre=?, rating=?, password=?, css=?, "
             "chat_css=?, chat_html=?, header_image=?, banner=?, font_colors=?, "
             "font_faces=?, font_sizes=?, splash_html=?, splitter_html=?, post_template=?, "
-            "owner=?, tpl_version=tpl_version+1 WHERE name=?",
+            "owner=?, videos_enabled=?, video_controls=?, video_autoplay=?, "
+            "video_muted=?, video_loop=?, tpl_version=tpl_version+1 WHERE name=?",
             values + (sanitize(name, 40),))
     elif exists:
         con.execute(
             "UPDATE realm SET description=?, genre=?, rating=?, password=?, css=?, "
             "chat_css=?, chat_html=?, header_image=?, banner=?, font_colors=?, "
             "font_faces=?, font_sizes=?, splash_html=?, splitter_html=?, post_template=?, "
-            "owner=?, tpl_version=tpl_version+1 WHERE name=?",
+            "owner=?, videos_enabled=?, video_controls=?, video_autoplay=?, "
+            "video_muted=?, video_loop=?, tpl_version=tpl_version+1 WHERE name=?",
             values + (original,))
     else:
         con.execute(
             "INSERT INTO realm (name, description, genre, rating, password, css, "
             "chat_css, chat_html, header_image, banner, font_colors, font_faces, "
-            "font_sizes, splash_html, splitter_html, post_template, owner, tpl_version) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
+            "font_sizes, splash_html, splitter_html, post_template, owner, "
+            "videos_enabled, video_controls, video_autoplay, video_muted, "
+            "video_loop, tpl_version) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
             (sanitize(name, 40),) + values)
     con.commit()
     con.close()
@@ -2027,7 +2083,28 @@ def _description_has_all_macros(desc: str) -> bool:
                for m in ("<<Name>>", "<<Tagline>>", "<<Datetime>>"))
 
 
-def _render_post_static(p: dict, realm) -> str:
+def _video_attr_str(realm) -> str:
+    """Attribute string for <video> tags, driven by realm-level toggles
+    (controls / autoplay / muted / loop). Defaults: controls+muted."""
+    def on(col: str, default: bool) -> bool:
+        try:
+            v = realm[col]
+        except (KeyError, IndexError):
+            return default
+        return default if v is None else int(v) != 0
+    attrs = ""
+    if on("video_controls", True):
+        attrs += " controls"
+    if on("video_autoplay", False):
+        attrs += " autoplay"
+    if on("video_muted", True):
+        attrs += " muted"
+    if on("video_loop", False):
+        attrs += " loop"
+    return attrs
+
+
+def _render_post_static(p: dict, realm, videos_ok: bool = True) -> str:
     """Server-side render of one post, matching the live thread layout."""
     style = ""
     if p.get("color"):
@@ -2047,7 +2124,14 @@ def _render_post_static(p: dict, realm) -> str:
         template = (realm.get("post_template") if isinstance(realm, dict) else realm["post_template"]) or ""
         if av and not av.startswith("/") and not re.match(r"^(https?:)?//", av):
             av = "/media/" + av.lstrip("./")
-        imgcol = f'<div class="post-imgcol"><img src="{_esc(av)}"></div>' if av else ""
+        if av and _is_video(av) and not videos_ok:
+            av = ""                              # videos disabled → no media column
+        if av and _is_video(av):
+            imgcol = (f'<div class="post-imgcol">'
+                      f'<video src="{_esc(av)}"{_video_attr_str(realm)} '
+                      f'preload="metadata"></video></div>')
+        else:
+            imgcol = f'<div class="post-imgcol"><img src="{_esc(av)}"></div>' if av else ""
         full = _description_has_all_macros(p.get("description", ""))
         desc = (f'<div class="post-desc">'
                 f'{_apply_macros(_unescape_allowed(_esc(p["description"])), p["puppet"], p.get("tagline") or "", when)}'
@@ -2097,13 +2181,15 @@ def _style_sys(p):
 
 def _archive_html(realm, posts) -> str:
     css = _esc(realm["css"] or "")
+    videos_ok = (db.get_setting("videos_enabled_site", "1") == "1"
+                 and int(realm["videos_enabled"] or 0) != 0)
     odd = False
     body_posts = []
     for p in posts:
         odd = not odd if p.get("class", "general") == "general" else odd
         p = dict(p)
         p["_odd"] = odd
-        body_posts.append(_render_post_static(p, realm))
+        body_posts.append(_render_post_static(p, realm, videos_ok))
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{_esc(realm['name'])} — archived transcript</title>
@@ -2121,6 +2207,7 @@ html, body {{ margin:0; background:#0b141b; color:#c6d6df;
 .post-imgcol {{ flex:0 0 auto; max-width:360px; display:flex; align-items:flex-start;
   justify-content:flex-start; border-right:none; padding-right:8px; }}
 .post-imgcol img {{ display:block; max-width:360px; width:auto; height:auto; }}
+.post-imgcol video {{ display:block; max-width:360px; width:auto; height:auto; }}
 .post-content {{ flex:1; min-width:0; display:flex; flex-direction:column;
   align-items:flex-start; text-align:left; }}
 .post-header {{ font-size:12px; }}

@@ -135,6 +135,25 @@ IMG.thumb { MAX-WIDTH: 280px; WIDTH: auto; HEIGHT: auto; OBJECT-FIT: contain;
   BORDER: 1px solid #3d6478; }
 IMG.avatar { WIDTH: 48px; HEIGHT: 48px; OBJECT-FIT: cover; BORDER: 1px solid #3d6478; VERTICAL-ALIGN: middle; }
 
+/* Gallery grid: 5 per row, uniform cells, media scaled to fit */
+#gallery-grid { DISPLAY: grid; GRID-TEMPLATE-COLUMNS: repeat(5, 1fr); GAP: 10px;
+  MAX-WIDTH: 960px; MARGIN: 10px auto; }
+.gal-cell { BACKGROUND: rgba(0,0,0,.25); BORDER: 1px solid #3d6478; BORDER-RADIUS: 4px;
+  PADDING: 8px; TEXT-ALIGN: center; DISPLAY: flex; FLEX-DIRECTION: column; }
+.gal-media { HEIGHT: 160px; MARGIN-BOTTOM: 6px; DISPLAY: flex; ALIGN-ITEMS: center;
+  JUSTIFY-CONTENT: center; OVERFLOW: hidden; }
+.gal-media .thumb { MAX-WIDTH: 100%; MAX-HEIGHT: 100%; WIDTH: auto; HEIGHT: auto;
+  OBJECT-FIT: contain; BORDER: 1px solid #3d6478; }
+.gal-media video.thumb { BACKGROUND: #000; }
+.gal-name { FONT-SIZE: 11px; WORD-BREAK: break-all; MARGIN-BOTTOM: 4px; }
+.gal-cell .row { GAP: 4px; }
+.gal-cell form { MARGIN: 0 2px; }
+.gal-cell button { FONT-SIZE: 11px; PADDING: 2px 8px; }
+.gal-empty { JUSTIFY-CONTENT: center; ALIGN-ITEMS: center; MIN-HEIGHT: 120px; COLOR: #3d6478; }
+.gsel { FONT-WEIGHT: bold; TEXT-DECORATION: underline; }
+@media (max-width: 900px) { #gallery-grid { GRID-TEMPLATE-COLUMNS: repeat(3, 1fr); } }
+@media (max-width: 560px) { #gallery-grid { GRID-TEMPLATE-COLUMNS: repeat(2, 1fr); } }
+
 /* Floating modal windows (admin chat-pane preview, puppet editor) */
 .preview-overlay { POSITION: fixed; INSET: 0; BACKGROUND: rgba(0,0,0,.7); Z-INDEX: 100;
   DISPLAY: flex; ALIGN-ITEMS: center; JUSTIFY-CONTENT: center; }

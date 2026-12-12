@@ -25,7 +25,12 @@ REALM_DATA[{{ r["name"] | tojson }}] = {
   owner: {{ (r["owner"] or "") | tojson }},
   css: {{ r["css"] | tojson }},
   chat_css: {{ r["chat_css"] | tojson }},
-  chat_html: {{ r["chat_html"] | tojson }}
+  chat_html: {{ r["chat_html"] | tojson }},
+  videos_enabled: {{ 1 if r["videos_enabled"] is none or r["videos_enabled"] else 0 }},
+  video_controls: {{ 1 if (r["video_controls"] is not defined) or r["video_controls"] else 0 }},
+  video_autoplay: {{ 1 if (r["video_autoplay"] is defined and r["video_autoplay"]) else 0 }},
+  video_muted: {{ 1 if (r["video_muted"] is not defined) or r["video_muted"] else 0 }},
+  video_loop: {{ 1 if (r["video_loop"] is defined and r["video_loop"]) else 0 }}
 };
 {% endfor %}
 const EDIT_TARGET = {{ edit | tojson }};
@@ -105,7 +110,17 @@ const EDIT_TARGET = {{ edit | tojson }};
      <span class="muted">(blank = public)</span><br><br>
      Owner (login) <input name="owner" id="f-owner" class="mono" size="25"><br><br>
      Banner text <input name="banner" id="f-banner" size="50"><br><br>
-     Header image <input name="header_image" id="f-header" class="mono" size="40">
+     Header image <input name="header_image" id="f-header" class="mono" size="40"><br><br>
+     <label><input type="checkbox" name="videos_enabled" id="f-videos" value="1" checked>
+     Allow video posts and character images in this realm
+     <span class="muted">(WebM/MP4)</span></label>
+     <div id="f-video-attrs" style="display: block; padding-left: 2em; margin-top: 6px">
+       <b>Video playback:</b><br>
+       <label><input type="checkbox" name="video_controls" id="f-video-controls" value="1" checked> Controls</label> &nbsp;
+       <label><input type="checkbox" name="video_autoplay" id="f-video-autoplay" value="1"> Autoplay</label> &nbsp;
+       <label><input type="checkbox" name="video_muted" id="f-video-muted" value="1" checked> Muted</label> &nbsp;
+       <label><input type="checkbox" name="video_loop" id="f-video-loop" value="1"> Loop</label>
+     </div>
    </td></tr>
    <tr><td class="fancy_sub" colspan="2">Font lists (Name=value, comma separated)</td></tr>
    <tr><td class="fancy_blank" colspan="2">
@@ -223,6 +238,19 @@ function fillForm(name){
     const def = DEFAULTS[defaultKey[k] || k];
     document.getElementById(fid).value = d[k] || (def ?? "");
   }
+  const fv = document.getElementById("f-videos");
+  if (fv) fv.checked = !!d.videos_enabled;
+  const vamap = {"f-video-controls": "video_controls", "f-video-autoplay": "video_autoplay",
+                 "f-video-muted": "video_muted", "f-video-loop": "video_loop"};
+  for (const [vid, vkey] of Object.entries(vamap)) {
+    const el = document.getElementById(vid);
+    if (el) el.checked = !!d[vkey];
+  }
+  const vabox = document.getElementById("f-video-attrs");
+  if (vabox) vabox.style.display = fv && fv.checked ? "block" : "none";
+  if (fv) fv.addEventListener("change", () => {
+    vabox.style.display = fv.checked ? "block" : "none";
+  });
 }
 
 function buildSwitch(current){

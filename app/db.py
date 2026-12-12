@@ -79,6 +79,11 @@ CREATE TABLE IF NOT EXISTS realm (
     post_template TEXT DEFAULT '',           -- per-post layout template (macro-driven)
     tpl_version   INTEGER DEFAULT 0,         -- bumped on save; frames reload on change
     owner         TEXT DEFAULT '',           -- user credited with the room
+    videos_enabled INTEGER DEFAULT 1,        -- allow video posts/images in this realm
+    video_controls INTEGER DEFAULT 1,        -- show playback controls on <video>
+    video_autoplay INTEGER DEFAULT 0,        -- autoplay videos
+    video_muted INTEGER DEFAULT 1,           -- mute videos
+    video_loop INTEGER DEFAULT 0,            -- loop videos
     header_image  TEXT DEFAULT '',
     banner        TEXT DEFAULT '',           -- banner text shown atop posts
     created       TEXT NOT NULL DEFAULT (datetime('now'))
@@ -212,6 +217,11 @@ def init_db():
                      ("post_template", "ALTER TABLE realm ADD COLUMN post_template TEXT DEFAULT ''"),
                      ("tpl_version", "ALTER TABLE realm ADD COLUMN tpl_version INTEGER DEFAULT 0"),
                      ("owner", "ALTER TABLE realm ADD COLUMN owner TEXT DEFAULT ''"),
+                     ("videos_enabled", "ALTER TABLE realm ADD COLUMN videos_enabled INTEGER DEFAULT 1"),
+                     ("video_controls", "ALTER TABLE realm ADD COLUMN video_controls INTEGER DEFAULT 1"),
+                     ("video_autoplay", "ALTER TABLE realm ADD COLUMN video_autoplay INTEGER DEFAULT 0"),
+                     ("video_muted", "ALTER TABLE realm ADD COLUMN video_muted INTEGER DEFAULT 1"),
+                     ("video_loop", "ALTER TABLE realm ADD COLUMN video_loop INTEGER DEFAULT 0"),
                      ("post_color", "ALTER TABLE post ADD COLUMN color TEXT DEFAULT ''"),
                      ("post_face", "ALTER TABLE post ADD COLUMN face TEXT DEFAULT ''"),
                      ("post_size", "ALTER TABLE post ADD COLUMN size TEXT DEFAULT ''")):
