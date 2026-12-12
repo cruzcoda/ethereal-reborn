@@ -1537,7 +1537,7 @@ def admin(request: Request, user: dict = Depends(require_admin)):
     videos_site = db.get_setting("videos_enabled_site", "1") == "1"
     va = {k: db.get_setting(f"video_attr_{k}", d) == "1"
           for k, d in (("controls", "1"), ("autoplay", "0"),
-                       ("muted", "1"), ("loop", "0"))}
+                       ("muted", "1"), ("loop", "0"), ("solo", "0"))}
     return render(request, "admin.html", stats=stats, nav=_admin_nav(),
                   retention=retention, approval_on=approval_on, lmurl=lmurl,
                   videos_site=videos_site, **{f"va_{k}": v for k, v in va.items()})
@@ -1552,6 +1552,7 @@ def admin_settings_save(request: Request, log_retention_days: int = Form(0),
                         video_attr_autoplay: str = Form(""),
                         video_attr_muted: str = Form(""),
                         video_attr_loop: str = Form(""),
+                        video_attr_solo: str = Form(""),
                         user=Depends(require_admin)):
     db.set_setting("log_retention_days", max(0, min(int(log_retention_days), 3650)))
     db.set_setting("registration_approval", "1" if registration_approval else "0")
@@ -1563,6 +1564,7 @@ def admin_settings_save(request: Request, log_retention_days: int = Form(0),
     db.set_setting("video_attr_autoplay", "1" if video_attr_autoplay == "1" else "0")
     db.set_setting("video_attr_muted", "1" if video_attr_muted == "1" else "0")
     db.set_setting("video_attr_loop", "1" if video_attr_loop == "1" else "0")
+    db.set_setting("video_attr_solo", "1" if video_attr_solo == "1" else "0")
     url = sanitize(lmstudio_url.strip(), 200)
     db.set_setting("lmstudio_url", url if url.startswith("http") else "")
     return RedirectResponse("/admin", status_code=303)
@@ -1876,11 +1878,12 @@ def admin_realm_create(request: Request, name: str = Form(...), password: str = 
         vattrs = (db.get_setting("video_attr_controls", "1"),
                   db.get_setting("video_attr_autoplay", "0"),
                   db.get_setting("video_attr_muted", "1"),
-                  db.get_setting("video_attr_loop", "0"))
+                  db.get_setting("video_attr_loop", "0"),
+                  db.get_setting("video_attr_solo", "0"))
         con.execute(
             "INSERT INTO realm (name, password, font_colors, font_faces, font_sizes, "
-            "video_controls, video_autoplay, video_muted, video_loop) "
-            "VALUES (?,?,?,?,?,?,?,?,?)",
+            "video_controls, video_autoplay, video_muted, video_loop, video_solo) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?)",
             (name, password or None,
              "Default=#d8d8ea,Red=#ff6b6b,Gold=#ffd166,Green=#7ee787,Sky=#6fc3c9,Violet=#9d7bd8,Rose=#f39ac0",
              "Georgia=Georgia,serif,Verdana=Verdana,sans-serif,Arial=Arial,sans-serif,"
@@ -1918,6 +1921,7 @@ def admin_realm_save(request: Request, original: str = Form(""), name: str = For
                      videos_enabled: str = Form(""),
                      video_controls: str = Form(""), video_autoplay: str = Form(""),
                      video_muted: str = Form(""), video_loop: str = Form(""),
+                     video_solo: str = Form(""),
                      owner: str = Form(""), user=Depends(require_admin)):
     con = db.get_db()
     # Unchecked checkbox = field absent = videos OFF in this realm.
@@ -1930,7 +1934,8 @@ def admin_realm_save(request: Request, original: str = Form(""), name: str = For
               1 if video_controls == "1" else 0,
               1 if video_autoplay == "1" else 0,
               1 if video_muted == "1" else 0,
-              1 if video_loop == "1" else 0)
+              1 if video_loop == "1" else 0,
+              1 if video_solo == "1" else 0)
     exists = con.execute("SELECT 1 FROM realm WHERE name=?", (original or name,)).fetchone()
     if original and original != name:
         # Rename: FK cascade is delete-only, so rename with FK checks off and
@@ -1945,7 +1950,7 @@ def admin_realm_save(request: Request, original: str = Form(""), name: str = For
             "chat_css=?, chat_html=?, header_image=?, banner=?, font_colors=?, "
             "font_faces=?, font_sizes=?, splash_html=?, splitter_html=?, post_template=?, "
             "owner=?, videos_enabled=?, video_controls=?, video_autoplay=?, "
-            "video_muted=?, video_loop=?, tpl_version=tpl_version+1 WHERE name=?",
+            "video_muted=?, video_loop=?, video_solo=?, tpl_version=tpl_version+1 WHERE name=?",
             values + (sanitize(name, 40),))
     elif exists:
         con.execute(
@@ -1953,7 +1958,7 @@ def admin_realm_save(request: Request, original: str = Form(""), name: str = For
             "chat_css=?, chat_html=?, header_image=?, banner=?, font_colors=?, "
             "font_faces=?, font_sizes=?, splash_html=?, splitter_html=?, post_template=?, "
             "owner=?, videos_enabled=?, video_controls=?, video_autoplay=?, "
-            "video_muted=?, video_loop=?, tpl_version=tpl_version+1 WHERE name=?",
+            "video_muted=?, video_loop=?, video_solo=?, tpl_version=tpl_version+1 WHERE name=?",
             values + (original,))
     else:
         con.execute(
@@ -1961,8 +1966,8 @@ def admin_realm_save(request: Request, original: str = Form(""), name: str = For
             "chat_css, chat_html, header_image, banner, font_colors, font_faces, "
             "font_sizes, splash_html, splitter_html, post_template, owner, "
             "videos_enabled, video_controls, video_autoplay, video_muted, "
-            "video_loop, tpl_version) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
+            "video_loop, video_solo, tpl_version) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
             (sanitize(name, 40),) + values)
     con.commit()
     con.close()

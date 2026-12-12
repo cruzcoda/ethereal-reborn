@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS realm (
     video_autoplay INTEGER DEFAULT 0,        -- autoplay videos
     video_muted INTEGER DEFAULT 1,           -- mute videos
     video_loop INTEGER DEFAULT 0,            -- loop videos
+    video_solo INTEGER DEFAULT 0,            -- only one video plays at a time
     header_image  TEXT DEFAULT '',
     banner        TEXT DEFAULT '',           -- banner text shown atop posts
     created       TEXT NOT NULL DEFAULT (datetime('now'))
@@ -222,6 +223,7 @@ def init_db():
                      ("video_autoplay", "ALTER TABLE realm ADD COLUMN video_autoplay INTEGER DEFAULT 0"),
                      ("video_muted", "ALTER TABLE realm ADD COLUMN video_muted INTEGER DEFAULT 1"),
                      ("video_loop", "ALTER TABLE realm ADD COLUMN video_loop INTEGER DEFAULT 0"),
+                     ("video_solo", "ALTER TABLE realm ADD COLUMN video_solo INTEGER DEFAULT 0"),
                      ("post_color", "ALTER TABLE post ADD COLUMN color TEXT DEFAULT ''"),
                      ("post_face", "ALTER TABLE post ADD COLUMN face TEXT DEFAULT ''"),
                      ("post_size", "ALTER TABLE post ADD COLUMN size TEXT DEFAULT ''")):

@@ -30,7 +30,8 @@ REALM_DATA[{{ r["name"] | tojson }}] = {
   video_controls: {{ 1 if (r["video_controls"] is not defined) or r["video_controls"] else 0 }},
   video_autoplay: {{ 1 if (r["video_autoplay"] is defined and r["video_autoplay"]) else 0 }},
   video_muted: {{ 1 if (r["video_muted"] is not defined) or r["video_muted"] else 0 }},
-  video_loop: {{ 1 if (r["video_loop"] is defined and r["video_loop"]) else 0 }}
+  video_loop: {{ 1 if (r["video_loop"] is defined and r["video_loop"]) else 0 }},
+  video_solo: {{ 1 if (r["video_solo"] is defined and r["video_solo"]) else 0 }}
 };
 {% endfor %}
 const EDIT_TARGET = {{ edit | tojson }};
@@ -119,7 +120,8 @@ const EDIT_TARGET = {{ edit | tojson }};
        <label><input type="checkbox" name="video_controls" id="f-video-controls" value="1" checked> Controls</label> &nbsp;
        <label><input type="checkbox" name="video_autoplay" id="f-video-autoplay" value="1"> Autoplay</label> &nbsp;
        <label><input type="checkbox" name="video_muted" id="f-video-muted" value="1" checked> Muted</label> &nbsp;
-       <label><input type="checkbox" name="video_loop" id="f-video-loop" value="1"> Loop</label>
+       <label><input type="checkbox" name="video_loop" id="f-video-loop" value="1"> Loop</label> &nbsp;
+       <label><input type="checkbox" name="video_solo" id="f-video-solo" value="1"> One at a time</label>
      </div>
    </td></tr>
    <tr><td class="fancy_sub" colspan="2">Font lists (Name=value, comma separated)</td></tr>
@@ -241,7 +243,8 @@ function fillForm(name){
   const fv = document.getElementById("f-videos");
   if (fv) fv.checked = !!d.videos_enabled;
   const vamap = {"f-video-controls": "video_controls", "f-video-autoplay": "video_autoplay",
-                 "f-video-muted": "video_muted", "f-video-loop": "video_loop"};
+                 "f-video-muted": "video_muted", "f-video-loop": "video_loop",
+                 "f-video-solo": "video_solo"};
   for (const [vid, vkey] of Object.entries(vamap)) {
     const el = document.getElementById(vid);
     if (el) el.checked = !!d[vkey];

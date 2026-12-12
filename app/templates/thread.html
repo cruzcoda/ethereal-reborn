@@ -247,6 +247,32 @@
     pollTimer = setInterval(pollCycle, 2500);
   </script>
 
+  {% if realm["video_solo"] %}
+  <script>
+  // One-at-a-time video playback: a video entering the viewport becomes the
+  // only playing one; videos leaving the viewport pause automatically.
+  (function(){
+    const postsEl = document.getElementById("posts");
+    const all = () => [...postsEl.querySelectorAll(".post-imgcol video")];
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (!e.isIntersecting) e.target.pause(); });
+    }, { threshold: 0.5 });
+    function observe(){
+      all().forEach(v => {
+        if (v.dataset.solo) return;
+        v.dataset.solo = "1";
+        io.observe(v);
+        v.addEventListener("play", () => {
+          all().forEach(o => { if (o !== v) o.pause(); });
+        });
+      });
+    }
+    observe();
+    new MutationObserver(observe).observe(postsEl, { childList: true });
+  })();
+  </script>
+  {% endif %}
+
   <div id="stream-banner" class="stream-banner" hidden>
     <span id="stream-banner-text">Stream ended.</span>
     <button type="button" onclick="reconnect()">Reconnect</button>
