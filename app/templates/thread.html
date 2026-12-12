@@ -249,13 +249,26 @@
 
   {% if realm["video_solo"] %}
   <script>
-  // One-at-a-time video playback: a video entering the viewport becomes the
-  // only playing one; videos leaving the viewport pause automatically.
+  // One-at-a-time video playback: a video entering the viewport starts
+  // playing and takes over; the video that was playing pauses, as does any
+  // video that scrolls out of view.
   (function(){
     const postsEl = document.getElementById("posts");
     const all = () => [...postsEl.querySelectorAll(".post-imgcol video")];
+    let current = null;                       // the video that owns playback
+    function takeOver(v){
+      if (current && current !== v) current.pause();
+      current = v;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { if (current === v) current = null; });
+    }
     const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (!e.isIntersecting) e.target.pause(); });
+      entries.forEach(e => {
+        if (e.isIntersecting && e.target !== current) takeOver(e.target);
+        else if (!e.isIntersecting && e.target === current){
+          e.target.pause(); current = null;
+        }
+      });
     }, { threshold: 0.5 });
     function observe(){
       all().forEach(v => {
@@ -263,7 +276,11 @@
         v.dataset.solo = "1";
         io.observe(v);
         v.addEventListener("play", () => {
-          all().forEach(o => { if (o !== v) o.pause(); });
+          if (current !== v){
+            if (current) current.pause();
+            current = v;
+            all().forEach(o => { if (o !== v) o.pause(); });
+          }
         });
       });
     }

@@ -136,11 +136,11 @@ IMG.thumb { MAX-WIDTH: 280px; WIDTH: auto; HEIGHT: auto; OBJECT-FIT: contain;
 IMG.avatar { WIDTH: 48px; HEIGHT: 48px; OBJECT-FIT: cover; BORDER: 1px solid #3d6478; VERTICAL-ALIGN: middle; }
 
 /* Gallery grid: 5 per row, uniform cells, media scaled to fit */
-#gallery-grid { DISPLAY: grid; GRID-TEMPLATE-COLUMNS: repeat(5, 1fr); GAP: 10px;
-  MAX-WIDTH: 960px; MARGIN: 10px auto; }
+#gallery-grid { DISPLAY: grid; GRID-TEMPLATE-COLUMNS: repeat(5, minmax(0, 1fr));
+  GAP: 10px; WIDTH: 96vw; MARGIN: 10px auto; }
 .gal-cell { BACKGROUND: rgba(0,0,0,.25); BORDER: 1px solid #3d6478; BORDER-RADIUS: 4px;
   PADDING: 8px; TEXT-ALIGN: center; DISPLAY: flex; FLEX-DIRECTION: column; }
-.gal-media { HEIGHT: 160px; MARGIN-BOTTOM: 6px; DISPLAY: flex; ALIGN-ITEMS: center;
+.gal-media { HEIGHT: 200px; MARGIN-BOTTOM: 6px; DISPLAY: flex; ALIGN-ITEMS: center;
   JUSTIFY-CONTENT: center; OVERFLOW: hidden; }
 .gal-media .thumb { MAX-WIDTH: 100%; MAX-HEIGHT: 100%; WIDTH: auto; HEIGHT: auto;
   OBJECT-FIT: contain; BORDER: 1px solid #3d6478; }
